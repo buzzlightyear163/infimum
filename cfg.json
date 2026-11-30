@@ -1,0 +1,1 @@
+{"name": "INFIMUM", "theme": "quartz", "mark": "payoff", "line1": "The floor under", "line2": "every trade.", "tagline": "Bounded loss. Open upside.", "sub": "A hard floor under every perp. Part of every loss, paid back.", "domain": "", "figs": [["358", "perps", "under one floor"], ["0.6", "s", "between reads"], ["50", "%", "of each loss back"]]}

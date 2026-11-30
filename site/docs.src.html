@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · INFIMUM</title>
+<meta name="description" content="INFIMUM docs: floors, watching, rebates, the data the site reads, parameters and the SDK.">
+<meta name="theme-color" content="#09060c">
+<meta property="og:title" content="Docs · INFIMUM">
+<meta property="og:description" content="INFIMUM docs: floors, watching, rebates, the data the site reads, parameters and the SDK.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!--include:rail:docs-->
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap">
+      <nav aria-label="Docs"><a href="docs.html" aria-current="page">Docs</a><a href="whitepaper.html">Paper</a><a href="run.html">Run a node</a><a href="pool.html">Pool</a><a href="status.html">Status</a></nav>
+      <div class="end"><label class="search"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg><input placeholder="Search this page" aria-label="Search this page"><span class="mono faint">Ctrl K</span></label></div>
+    </div>
+  </div>
+  <div class="wrap doc">
+    <nav class="doc-nav" aria-label="Sections"><p>Docs</p><a href="#overview">Overview</a><a href="#quickstart">Quickstart</a><a href="#floors">Floors</a><a href="#watching">Watching</a><a href="#rebates">Rebates</a><a href="#data">Data this site reads</a><a href="#params">Parameters</a><a href="#sdk">SDK</a><a href="#faq">FAQ</a></nav>
+    <article class="prose">
+      <p class="eyebrow">Docs</p>
+      <h1>INFIMUM docs</h1>
+      <p class="lede">A hard floor under every perp position on Hyperliquid, and part of every loss paid back. How it works, what is live, and how to use it.</p>
+      <h2 id="overview">Overview</h2>
+      <p>INFIMUM puts a hard floor under perp positions on Hyperliquid and pays part of every loss back from a pool of $INFIMUM creator fees. You keep trading where you trade, on Hyperliquid directly or through pump.fun's perps, which run on Hyperliquid's order books. INFIMUM watches the positions you register and closes one when it reaches its floor.</p>
+      <table><thead><tr><th>Part</th><th>Today</th></tr></thead><tbody>
+        <tr><td>Live marks for every perp</td><td><span class="chip" data-tone="live"><i></i>live</span></td></tr>
+        <tr><td>Check a wallet: rebates on your real closed trades</td><td><span class="chip" data-tone="live"><i></i>live</span></td></tr>
+        <tr><td>Pool balance from the creator-fee wallet</td><td><span class="chip" data-tone="live"><i></i>live at launch</span></td></tr>
+        <tr><td>Watchers, floors and closes</td><td><span class="chip" data-tone="hot"><i></i>emulated, beta</span></td></tr>
+        <tr><td>Automatic rebates on chain</td><td><span class="chip" data-tone="hot"><i></i>next</span></td></tr>
+      </tbody></table>
+      <h2 id="quickstart">Quickstart</h2>
+      <ol>
+        <li><strong>Check a wallet.</strong> Open <a class="link" href="check.html">Check a wallet</a>, paste a Hyperliquid address and pick a floor and a pool size. You see every closed trade, where the floor would have stopped it and what the pool would have paid.</li>
+        <li><strong>Hold $INFIMUM.</strong> Rebates go to a Solana wallet that holds $INFIMUM when your trade closes.</li>
+        <li><strong>Link and register.</strong> <span class="chip" data-tone="hot"><i></i>next</span> Sign once with your Hyperliquid address and once with your Solana wallet to link them, approve an agent key that can close but not withdraw, and set a floor per position.</li>
+      </ol>
+      <h2 id="floors">Floors</h2>
+      <p>A floor is the most a position may lose, in dollars: <code>L</code>. Set it per position, as a dollar amount or as a share of the position's size. It trips when the mark-based PnL reaches <code>−L</code>, and the network closes the position with a reduce-only order.</p>
+      <ul><li>Raising or lowering a floor takes effect from the next round, 3 s at most.</li><li>Removing a floor stops the watch; it never closes anything.</li><li>A floor never opens, flips or adds to a position.</li></ul>
+      <h2 id="watching">Watching</h2>
+      <p>Five watchers, one each in Tokyo, Seoul, Singapore, Frankfurt and Virginia, read the Hyperliquid mark in turn. Each reads once per 3 s round, 0.6 s after the one before, so the network reads every 0.6 s. The first to see a position at its floor signs a trip; the others re-read at once and sign if they agree. Three signatures are a quorum, and the lead of the minute sends the close. If the lead is down, the next region leads after 250 ms.</p>
+      <p>Watch it live in the <a class="link" href="app.html">Explorer</a>, see every node in <a class="link" href="nodes.html">Nodes</a>, and break it in the <a class="link" href="lab.html">Fault lab</a>.</p>
+      <h2 id="rebates">Rebates</h2>
+      <p class="eq">r = min( ε + ρ·min(ℓ, L),  κ·B )</p>
+      <p><code>ℓ</code> is the realized loss, <code>L</code> the floor, <code>ε = max(0, ℓ − L)</code> the overshoot past the floor, <code>ρ = 0.50</code>, <code>κ = 0.02</code> and <code>B</code> the pool at the close. The overshoot is paid first, so the floor holds exactly as long as <code>κ·B ≥ ε</code>. A loss you take yourself, above the floor, gets <code>min(ρ·ℓ, κ·B)</code>.</p>
+      <p>Paid in SOL to your linked Solana wallet. The pool is the $INFIMUM creator-fee wallet on pump.fun; see <a class="link" href="pool.html">the pool</a>.</p>
+      <h2 id="data">Data this site reads</h2>
+      <p>Everything live on this site comes from two public sources, read straight from your browser. Nothing goes through a server of ours.</p>
+      <table><thead><tr><th>Source</th><th>Call</th><th>Used for</th><th>How often</th></tr></thead><tbody>
+        <tr><td>Hyperliquid</td><td><code>perpDexs</code>, <code>metaAndAssetCtxs</code></td><td>every perp, its mark, 24 h move, open interest</td><td>every minute</td></tr>
+        <tr><td>Hyperliquid</td><td><code>allMids</code></td><td>live prices in the hero and the Explorer</td><td>every round, 3 s</td></tr>
+        <tr><td>Hyperliquid</td><td><code>userFills</code></td><td>closed trades in Check a wallet</td><td>when you check</td></tr>
+        <tr><td>Hyperliquid</td><td><code>recentTrades</code></td><td>Try an active trader</td><td>when you click</td></tr>
+        <tr><td>Solana</td><td><code>getBalance</code></td><td>the pool</td><td>every 30 s</td></tr>
+      </tbody></table>
+      <p>If Hyperliquid does not answer, the site falls back to a snapshot taken 30 Nov 2026 17:36 UTC and says so with a Snapshot lamp.</p>
+      <h2 id="params">Parameters</h2>
+      <table><thead><tr><th>Parameter</th><th>Symbol</th><th>Value</th></tr></thead><tbody>
+        <tr><td>Round</td><td><code>Δ</code></td><td>3 s</td></tr><tr><td>Watchers</td><td><code>n</code></td><td>5</td></tr><tr><td>Network read interval</td><td><code>Δ/n</code></td><td>0.6 s</td></tr>
+        <tr><td>Quorum</td><td><code>k</code></td><td>3 of 5</td></tr><tr><td>Lead window</td><td><code>w</code></td><td>20 rounds, 1 min</td></tr><tr><td>Lead fallback timeout</td><td></td><td>250 ms</td></tr>
+        <tr><td>Rebate rate</td><td><code>ρ</code></td><td>0.50</td></tr><tr><td>Pool cap per rebate</td><td><code>κ</code></td><td>0.02</td></tr>
+      </tbody></table>
+      <h2 id="sdk">SDK</h2>
+      <p><span class="chip" data-tone="hot"><i></i>next</span> The SDK registers floors. Reading closed trades works today against Hyperliquid directly, as in the curl tab.</p>
+      <div class="codeblock" data-tabs>
+        <header><div role="tablist"><button role="tab" aria-selected="true">TypeScript</button><button role="tab" aria-selected="false">Python</button><button role="tab" aria-selected="false">curl</button></div><button class="copy" data-copy-from="#code-a">Copy</button></header>
+        <pre id="code-a">import { Infimum } from "@infimum/sdk"
+
+const infimum = new Infimum({ hyperliquid: address, solana: wallet })
+await infimum.floor({ coin: "SOL", maxLoss: 250 })   // dollars
+infimum.on("trip", (t) => console.log(t.coin, t.filledMs, t.rebate))</pre>
+        <pre hidden>from infimum import Infimum
+
+inf = Infimum(hyperliquid=address, solana=wallet)
+inf.floor(coin="SOL", max_loss=250)
+for t in inf.trips():
+    print(t.coin, t.filled_ms, t.rebate)</pre>
+        <pre hidden>curl -s https://api.hyperliquid.xyz/info \
+  -H 'Content-Type: application/json' \
+  -d '{"type":"userFills","user":"0xYOUR_ADDRESS"}' </pre>
+      </div>
+      <h2 id="faq">FAQ</h2>
+      <h3>Is this live?</h3><p>The prices, the wallet check and the pool are live. The watcher network and the rebates it pays are emulated until mainnet, and every page that shows them says so.</p>
+      <h3>Do I give up custody?</h3><p>No. Funds stay in your Hyperliquid account. The agent key you approve can close a position but cannot withdraw.</p>
+      <h3>Is this a stop-loss?</h3><p>It is a stop with a refund. The floor bounds the loss; the pool pays part of it back. Hyperliquid's own stops bound a loss too, but pay nothing back.</p>
+      <h3>What if the pool is small?</h3><p>Every rebate is capped at 2 % of the pool, so it shrinks slowly and never empties. A small pool pays less per trade, to everyone in the same proportion.</p>
+
+    </article>
+    <nav class="toc" aria-label="On this page"><p>On this page</p><a href="#overview">Overview</a><a href="#quickstart">Quickstart</a><a href="#floors">Floors</a><a href="#watching">Watching</a><a href="#rebates">Rebates</a><a href="#data">Data this site reads</a><a href="#params">Parameters</a><a href="#sdk">SDK</a><a href="#faq">FAQ</a></nav>
+  </div>
+</main>
+
+<!--include:foot-->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot(); PAGE.common();
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+PAGE.docSpy();
+
+</script>
+</body>
+</html>

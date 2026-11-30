@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check a wallet · INFIMUM</title>
+<meta name="description" content="Paste a Hyperliquid address and see, trade by trade, where an INFIMUM floor would have stopped each loss and what the rebate pool would have paid back.">
+<meta name="theme-color" content="#09060c">
+<meta property="og:title" content="Check a wallet · INFIMUM">
+<meta property="og:description" content="Paste a Hyperliquid address and see, trade by trade, where an INFIMUM floor would have stopped each loss and what the rebate pool would have paid back.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!--include:rail:check-->
+
+<main id="main">
+  <div class="wrap">
+    <header class="page-head" style="padding-bottom:var(--s3)">
+      <div class="title"><h1 class="t-h1">Check a wallet</h1><span class="chip" id="hlChip" data-tone="live"><i></i>Live from Hyperliquid</span></div>
+      <a class="link t-small" href="whitepaper.html#rebate">How the rebate is priced</a>
+    </header>
+    <p class="lede">Paste a Hyperliquid address. INFIMUM reads its closed trades and works out, one by one, where the floor would have stopped the loss and what the pool would have paid back.</p>
+    <form class="checkbar" id="form" autocomplete="off">
+      <label class="addr"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="color:var(--faint)"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg><input id="addr" placeholder="0x… Hyperliquid address" spellcheck="false" aria-label="Hyperliquid address"></label>
+      <button class="btn btn-primary btn-lg" type="submit" id="go">Check</button>
+      <button class="btn btn-secondary btn-lg" type="button" id="try">Try an active trader</button>
+    </form>
+    <div class="opts">
+      <div class="seg" role="group" aria-label="Floor, as a share of each trade's size"><span>Floor</span><button type="button" data-floor="2">2 %</button><button type="button" data-floor="5" aria-pressed="true">5 %</button><button type="button" data-floor="10">10 %</button><button type="button" data-floor="20">20 %</button></div>
+      <div class="seg" role="group" aria-label="Pool size"><span>Pool</span><button type="button" data-pool="2500">$2.5k</button><button type="button" data-pool="10000">$10k</button><button type="button" data-pool="25000" aria-pressed="true">$25k</button><button type="button" data-pool="100000">$100k</button><button type="button" data-pool="live" id="livePoolBtn">Live pool</button></div>
+    </div>
+    <div class="notice" id="state" hidden></div>
+
+    <section id="result" hidden>
+      <div class="figrow">
+        <div><span class="k">Losing trades</span><span class="v num" id="rN">—</span></div>
+        <div><span class="k">Lost on them</span><span class="v num neg" id="rLost">—</span></div>
+        <div><span class="k">Pool pays back</span><span class="v num" id="rPaid" style="color:var(--accent-hi)">—</span></div>
+        <div><span class="k">Floor stops before it</span><span class="v num" id="rStop">—</span></div>
+      </div>
+      <figure class="figure" style="margin-bottom:var(--s4)">
+        <figcaption class="cap"><span id="figCap">Every closed trade, as a share of its size, sorted.</span><span class="faint" id="figKey"></span></figcaption>
+        <div class="fieldfig" id="ff"><span class="lbl" id="ffZero">0</span><span class="lbl" id="ffFloor">floor</span><span class="lbl" id="ffAfter">after rebate</span></div>
+        <p class="t-small faint" style="margin-top:var(--s3)">Faint: what each trade did. Bright: the same trade under INFIMUM. Losses stop at the floor, half of what is left comes back, and the winners keep everything.</p>
+      </figure>
+      <section class="panel" data-flush>
+        <header><h2 id="tblTitle">Closed trades</h2><span class="aside"><label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="onlyLoss" checked> Losing only</label></span></header>
+        <div class="body scroll-x" style="max-height:520px;overflow:auto">
+          <table class="table">
+            <thead><tr><th>Closed, UTC</th><th>Market</th><th>Direction</th><th class="r">PnL</th><th class="r">Size</th><th class="r">Floor L</th><th class="r">Floor stops</th><th class="r">Rebate</th><th class="r">Under INFIMUM</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel" id="replayPanel" style="margin-top:var(--s4)">
+        <header><h2 id="replayTitle">Replay a trade under the floor</h2><span class="aside">emulated network · ms after the mark crossed the floor</span></header>
+        <div class="body scroll-x" id="replay"><p class="faint t-small">Click a losing trade to see how the five watchers would have closed it.</p></div>
+      </section>
+      <section class="panel" style="margin:var(--s4) 0 var(--s9)">
+        <header><h2>Share it</h2><span class="aside">1200 × 630</span></header>
+        <div class="body">
+          <div class="cardwrap"><canvas id="card" width="1200" height="630" aria-label="Share card"></canvas></div>
+          <div class="row-btns" style="margin-top:var(--s4)"><button class="btn btn-primary" id="dl">Download the card</button><button class="btn btn-secondary" data-copy-from="#shareText">Copy the text</button></div>
+          <p class="t-small faint" id="shareText" style="margin-top:var(--s3)"></p>
+        </div>
+      </section>
+    </section>
+
+    <div class="explain" id="explain">
+      <div><span class="t-mono faint">01</span><b>Read</b><p>Your closed trades come straight from Hyperliquid's public API: every fill that closed a position, grouped by order.</p></div>
+      <div><span class="t-mono faint">02</span><b>Floor</b><p>Each trade gets a floor at the share of its size you pick. A loss deeper than that would have been stopped at the floor.</p></div>
+      <div><span class="t-mono faint">03</span><b>Rebate</b><p>The pool pays back ρ = 50 % of the loss up to the floor, capped at κ = 2 % of the pool you pick per trade.</p></div>
+    </div>
+    <div class="offscreen" aria-hidden="true"><canvas id="cardField" style="width:600px;height:315px"></canvas></div>
+  </div>
+</main>
+
+<!--include:foot-->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot(); PAGE.common();
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+
+const RHO = CONFIG.rho, KAPPA = CONFIG.kappa;
+let floorPct = 5, poolB = 25000, poolLive = false, trades = [], addr = '', chosen = null;
+const fmt = (v) => PAGE.usd(v);
+const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + '$' + NN.num(Math.abs(v), Math.abs(v) >= 100 ? 0 : 2);
+const state = (msg, tone) => { const s = $('#state'); if (!msg) { s.hidden = true; return; } s.hidden = false; s.innerHTML = msg; s.style.borderColor = tone === 'bad' ? 'color-mix(in srgb,var(--bad) 40%,transparent)' : ''; };
+
+/* fills -> closed trades, one per order */
+function group(fills) {
+  const by = new Map();
+  for (const f of fills) {
+    if (!f.coin || f.coin.startsWith('@') || f.coin.includes('/')) continue;
+    const dir = f.dir || '';
+    if (!/Close|>|Liquidat/i.test(dir)) continue;
+    const k = f.coin + ':' + f.oid; let t = by.get(k);
+    if (!t) { t = { coin: f.coin, label: HL.label(f.coin), oid: f.oid, dir, time: f.time, pnl: 0, size: 0 }; by.set(k, t); }
+    t.pnl += +f.closedPnl || 0; t.size += Math.abs(+f.sz * +f.px); t.time = Math.max(t.time, f.time);
+  }
+  return [...by.values()].filter((t) => t.size > 0).sort((a, b) => b.time - a.time);
+}
+/* the rule, per trade: the floor stops the loss at L, the pool pays min(rho * min(loss, L), kappa * B) */
+function price(t) {
+  const L = floorPct / 100 * t.size, loss = Math.max(0, -t.pnl);
+  const under = Math.min(loss, L), stopped = Math.max(0, loss - L), rebate = loss > 0 ? Math.min(RHO * under, KAPPA * poolB) : 0;
+  return { ...t, L, loss, under, stopped, rebate, capped: loss > 0 && rebate >= KAPPA * poolB - 1e-9, after: t.pnl + stopped + rebate };
+}
+function summary() {
+  const ps = trades.map(price), losers = ps.filter((p) => p.loss > 0);
+  const S = { n: ps.length, losers: losers.length, lost: losers.reduce((a, p) => a + p.loss, 0), paid: losers.reduce((a, p) => a + p.rebate, 0), stopped: losers.reduce((a, p) => a + p.stopped, 0), capped: losers.filter((p) => p.capped).length, ps };
+  return S;
+}
+function render() {
+  if (!trades.length) return;
+  const S = summary();
+  $('#rN').textContent = `${NN.int(S.losers)} of ${NN.int(S.n)}`;
+  $('#rLost').textContent = '−' + fmt(S.lost);
+  $('#rPaid').textContent = fmt(S.paid);
+  $('#rStop').textContent = fmt(S.stopped);
+  $('#tblTitle').textContent = `Closed trades · ${NN.short(addr, 6, 4)}`;
+  $('#figKey').textContent = `floor ${floorPct} % · pool ${PAGE.usd(poolB)}${poolLive ? ' live' : ''}${S.capped ? ` · ${S.capped} capped` : ''}`;
+  const only = $('#onlyLoss').checked, list = S.ps.filter((p) => !only || p.loss > 0).slice(0, 300);
+  $('#rows').innerHTML = list.length ? list.map((p, i) => `<tr data-i="${S.ps.indexOf(p)}"${chosen === p.oid ? ' data-sel' : ''}><td class="mono">${new Date(p.time).toISOString().slice(5, 16).replace('T', ' ')}</td><td><b>${p.label}</b></td><td>${p.dir}</td><td class="r mono ${p.pnl >= 0 ? 'pos' : 'neg'}">${sgn(p.pnl)}</td><td class="r mono">${fmt(p.size)}</td><td class="r mono">${fmt(p.L)}</td><td class="r mono">${p.stopped ? fmt(p.stopped) : '—'}</td><td class="r mono" style="color:var(--accent-hi)">${p.rebate ? fmt(p.rebate) + (p.capped ? ' · cap' : '') : '—'}</td><td class="r mono ${p.after >= 0 ? 'pos' : 'neg'}">${sgn(p.after)}</td></tr>`).join('') : '<tr><td colspan="9" class="faint">No losing trades in the last 2 000 fills.</td></tr>';
+  drawField(S); drawCard(S);
+}
+
+/* the field: every trade as a column, raw (faint) and under INFIMUM (bright) */
+let ff = null;
+function drawField(S) {
+  const box = $('#ff'), W = box.clientWidth, H = box.clientHeight;
+  if (!ff || ff.W !== W) { box.querySelectorAll('canvas').forEach((c) => c.remove()); const cv = document.createElement('canvas'); box.prepend(cv); const fw = Math.round(Math.min(900, W * .7)); ff = NN.field(cv, fw, Math.round(fw * H / W), NN.theme().heat); ff.W = W; }
+  const ps = S.ps.map((p) => ({ raw: p.pnl / p.size * 100, inf: p.after / p.size * 100 })).sort((a, b) => a.raw - b.raw);
+  const fl = -floorPct, hiRaw = Math.max(2, ...ps.map((p) => p.raw)), loRaw = Math.min(fl * 1.6, ...ps.map((p) => p.raw));
+  const top = Math.min(hiRaw, 25), bot = Math.max(loRaw, -45), sc = ff.w / W;
+  const y = (v) => (H * .08 + (H * .84) * (top - Math.max(bot, Math.min(top, v))) / (top - bot)) * sc;
+  const g = ff.g, n = ps.length, xl = 18, xr = W - 18, sw = Math.max(.8, (xr - xl) / Math.max(1, n) * .55 * sc);
+  ff.begin();
+  g.globalAlpha = .18; g.fillRect(0, y(0) - .4, ff.w, .8);
+  g.globalAlpha = .3; g.fillRect(0, y(fl) - .5, ff.w, 1);
+  ps.forEach((p, i) => {
+    const X = (xl + (n > 1 ? i / (n - 1) : .5) * (xr - xl)) * sc, y0 = y(0);
+    g.globalAlpha = .16; g.fillRect(X - sw / 2, Math.min(y0, y(p.raw)), sw, Math.abs(y(p.raw) - y0));
+    g.globalAlpha = .9; g.beginPath(); g.arc(X, y(p.inf), 1.3, 0, 7); g.fill();
+    if (p.raw < p.inf) { g.globalAlpha = .28; g.fillRect(X - sw / 2, y(p.inf), sw, Math.max(0, y(Math.max(p.raw, fl)) - y(p.inf))); }
+  });
+  ff.present(1.3, 1.2, .02, 3, .9);
+  const at = (el, v, dy, right) => (el.style.cssText = `${right ? 'right:14px' : 'left:12px'};top:${y(v) / sc + dy}px`);
+  at($('#ffZero'), 0, -18); at($('#ffFloor'), fl, 4, true); $('#ffFloor').textContent = `floor −${floorPct} %`;
+  at($('#ffAfter'), fl * (1 - RHO), -18, true); $('#ffAfter').textContent = `after rebate −${NN.num(floorPct * (1 - RHO), 1)} %`;
+}
+
+/* share card: the same field, with the numbers, as a 1200 x 630 PNG */
+let cf = null;
+function drawCard(S) {
+  const fc = $('#cardField');
+  if (!cf) cf = NN.field(fc, 600, 315, NN.theme().heat);
+  const g = cf.g, ps = S.ps.map((p) => p.after / p.size * 100).sort((a, b) => a - b), n = ps.length, fl = -floorPct;
+  cf.begin();
+  const yb = 315 * .8, y = (v) => yb - (Math.min(30, v - fl * (1 - RHO)) / 30) * 315 * .55;
+  g.globalAlpha = .55; g.lineWidth = 2; g.beginPath(); g.moveTo(0, yb + 6); g.lineTo(600, yb + 6); g.stroke();
+  ps.forEach((v, i) => { const X = 330 + (n > 1 ? i / (n - 1) : .5) * 250, Y = Math.min(yb, y(v)); g.globalAlpha = .12; g.fillRect(X - .6, Y, 1.2, yb + 6 - Y); g.globalAlpha = .8; g.beginPath(); g.arc(X, Y, 1.6, 0, 7); g.fill(); });
+  cf.present(1.6, 1.25, .02, 5, .9);
+  const c = $('#card'), x = c.getContext('2d'), css = getComputedStyle(document.documentElement), sans = css.getPropertyValue('--f-sans'), mono = css.getPropertyValue('--f-mono');
+  x.fillStyle = '#000'; x.fillRect(0, 0, 1200, 630); x.drawImage(fc, 0, 0, 1200, 630);
+  const grad = x.createLinearGradient(0, 0, 720, 0); grad.addColorStop(0, '#09060cf2'); grad.addColorStop(1, '#09060c00'); x.fillStyle = grad; x.fillRect(0, 0, 760, 630);
+  x.fillStyle = '#f5eff5'; x.strokeStyle = '#f5eff5'; x.lineWidth = 4; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(64, 92); x.lineTo(83, 92); x.bezierCurveTo(94, 92, 102, 80, 108, 59); x.stroke(); x.beginPath(); x.arc(83, 92, 4.4, 0, 7); x.fill();
+  x.font = `750 30px ${sans}`; x.fillText('INFIMUM', 124, 92);
+  x.font = `650 78px ${sans}`; x.fillText(`${PAGE.usd(S.paid)} back.`, 64, 250);
+  x.font = `600 34px ${sans}`; x.fillStyle = '#c0afc0'; x.fillText(`${PAGE.usd(S.lost)} lost on ${NN.int(S.losers)} trades.`, 64, 318);
+  x.fillText(`The floor stops ${PAGE.usd(S.stopped)} of it first.`, 64, 366);
+  x.font = `500 22px ${mono}`; x.fillStyle = '#88798d'; x.fillText(`floor ${floorPct} % · pool ${PAGE.usd(poolB)} · ${NN.short(addr, 6, 4)} on Hyperliquid`, 64, 560);
+  x.fillStyle = '#ff4f9e'; x.beginPath(); x.arc(1080, 82, 8, 0, 7); x.fill(); x.fillStyle = '#f5eff5'; x.font = `600 24px ${mono}`; x.fillText('Live', 1098, 90);
+  $('#shareText').textContent = `${NN.short(addr, 6, 4)} lost ${PAGE.usd(S.lost)} on ${S.losers} perp trades. With a ${floorPct} % floor, INFIMUM would have stopped ${PAGE.usd(S.stopped)} of it and paid ${PAGE.usd(S.paid)} back. The floor under every trade.`;
+}
+$('#dl').onclick = () => { const a = document.createElement('a'); a.download = `infimum-${addr.slice(2, 8)}.png`; a.href = $('#card').toDataURL('image/png'); a.click(); };
+
+/* replay one losing trade through the emulated network */
+$('#rows').addEventListener('click', (e) => {
+  const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+  const p = price(trades[+tr.dataset.i]); if (p.loss <= 0) return;
+  chosen = p.oid; render();
+  const t = NET.replay(p.oid % 2147483647);
+  $('#replayTitle').textContent = `${p.label} ${p.dir.toLowerCase()} · floor ${PAGE.usd(p.L)} · filled ${PAGE.ms(t.filled)} ms after the cross`;
+  PAGE.tripTimeline($('#replay'), t);
+  $('#replayPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+async function check(a) {
+  a = (a || '').trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(a)) { state('That is not a Hyperliquid address. It starts with 0x and has 40 characters after it.', 'bad'); return; }
+  addr = a.toLowerCase(); $('#addr').value = addr; history.replaceState(null, '', '?address=' + addr);
+  state('Reading closed trades from Hyperliquid.'); $('#go').disabled = true;
+  try {
+    const fills = await HL.fills(addr);
+    trades = group(fills);
+    if (!trades.length) { state(`No closed perp trades for ${NN.short(addr, 6, 4)} in its last ${NN.int(fills.length)} fills.`); $('#result').hidden = true; return; }
+    state(''); $('#result').hidden = false; $('#explain').hidden = true; chosen = null; render();
+  } catch (e) { state('Hyperliquid did not answer. Try again in a few seconds.', 'bad'); }
+  finally { $('#go').disabled = false; }
+}
+$('#form').addEventListener('submit', (e) => { e.preventDefault(); check($('#addr').value); });
+$('#try').onclick = async () => { $('#try').disabled = true; state('Finding a trader who traded in the last minute.'); try { const u = await HL.activeWallet(); await check(u); } catch (e) { state('Hyperliquid did not answer. Try again in a few seconds.', 'bad'); } $('#try').disabled = false; };
+$('#onlyLoss').onchange = render;
+$$('[data-floor]').forEach((b) => (b.onclick = () => { $$('[data-floor]').forEach((x) => x.setAttribute('aria-pressed', x === b)); floorPct = +b.dataset.floor; render(); }));
+$$('[data-pool]').forEach((b) => (b.onclick = async () => {
+  $$('[data-pool]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  if (b.dataset.pool === 'live') { const st = await POOL.read(); poolLive = true; poolB = st.usd; if (!(st.usd > 0)) state('The live pool reads 0 until $INFIMUM launches and creator fees start to flow, so every rebate shows as 0 for now.'); else state(''); }
+  else { poolLive = false; poolB = +b.dataset.pool; state(''); }
+  render();
+}));
+new ResizeObserver(() => { if (trades.length) { ff = null; render(); } }).observe($('#ff'));
+const q = new URLSearchParams(location.search).get('address'); if (q) check(q);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorer · INFIMUM</title>
+<meta name="description" content="Every round, trip and close of the INFIMUM watcher network, with live Hyperliquid marks for every perp.">
+<meta name="theme-color" content="#09060c">
+<meta property="og:title" content="Explorer · INFIMUM">
+<meta property="og:description" content="Every round, trip and close of the INFIMUM watcher network, with live Hyperliquid marks for every perp.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!--include:rail:app-->
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap">
+      <nav aria-label="Explorer"><a href="#live" aria-current="page">Live</a><a href="#trip">Trip</a><a href="#markets">Markets</a><a href="nodes.html">Nodes</a><a href="status.html">Status</a></nav>
+      <div class="end"><label class="search"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg><input placeholder="Market or trip, e.g. SOL or 21519-1" aria-label="Market or trip, e.g. SOL or 21519-1"><span class="mono faint">Ctrl K</span></label></div>
+    </div>
+  </div>
+  <div class="wrap" id="live">
+    <header class="page-head">
+      <div class="title"><h1 class="t-h1">Explorer</h1><span class="chip" id="status" data-tone="live"><i></i>Live</span><span class="chip" id="hlChip" data-tone="final"><i></i>Hyperliquid</span></div>
+      <div class="controls" role="group" aria-label="Playback">
+        <button class="btn btn-secondary btn-sm" id="prev">‹ Round</button>
+        <button class="btn btn-secondary btn-sm" id="pause">Pause</button>
+        <button class="btn btn-secondary btn-sm" id="next">Round ›</button>
+      </div>
+    </header>
+    <div class="figrow">
+      <div><span class="k">Round</span><span class="v num" id="fRound">—</span></div>
+      <div><span class="k">Lead region</span><span class="v num" id="fLead">—</span></div>
+      <div><span class="k">Trips today, UTC</span><span class="v num" id="fToday">—</span></div>
+      <div><span class="k">Floor to fill</span><span class="v num"><span id="fFill">—</span><small>ms · p50</small></span></div>
+    </div>
+    <div class="grid-app">
+      <section class="panel" data-flush>
+        <header><h2>Recent trips</h2><span class="aside" id="feedAside">Newest first · click a row</span></header>
+        <div class="body scroll-x">
+          <table class="table">
+            <thead><tr><th>Trip</th><th>Market</th><th>Side</th><th class="r">Floor</th><th class="r">Overshoot</th><th class="r">Floor to fill</th><th class="r">Rebate</th><th>Phase</th></tr></thead>
+            <tbody id="feed"><tr><td colspan="8"><div class="skel" style="height:360px"></div></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <aside>
+        <section class="panel">
+          <header><h2>Window</h2><span class="aside num" id="winNo"></span></header>
+          <div class="body">
+            <p style="display:flex;align-items:baseline;gap:10px"><span class="t-h2" id="winCode" style="font-weight:700">—</span><span class="muted" id="winCity"></span></p>
+            <div class="cells" id="cells"></div>
+            <p class="t-small faint">One cell per round. A region leads 20 rounds, one minute, then the lead moves on.</p>
+            <ul class="list" id="nodeList" style="margin-top:var(--s3)"></ul>
+          </div>
+        </section>
+        <section class="panel">
+          <header><h2>Biggest moves</h2><a class="link t-small" href="#markets">All markets</a></header>
+          <div class="body"><ul class="list" id="movers"><li class="faint">Reading Hyperliquid.</li></ul></div>
+        </section>
+      </aside>
+    </div>
+    <div class="hint"><span>Last 64 rounds · trips per round</span><span class="faint">Space pauses, arrow keys step</span></div>
+    <ol class="lastn" id="lastn"></ol>
+
+    <section class="panel" id="trip" style="margin-top:var(--s5);scroll-margin-top:80px">
+      <header><h2 id="detailTitle">Trip</h2><span class="aside">ms after the mark crossed the floor</span></header>
+      <div class="body scroll-x" id="timeline"><div class="skel" style="height:250px"></div></div>
+      <div class="body" style="border-top:1px solid var(--line)"><dl class="defs" id="detail" style="grid-template-columns:repeat(4,auto 1fr);margin:0"></dl></div>
+    </section>
+
+    <section class="panel" id="markets" data-flush style="margin:var(--s5) 0 var(--s9);scroll-margin-top:80px">
+      <header><h2>Markets under the floor</h2><span class="aside" id="mkAside">Every Hyperliquid perp</span></header>
+      <div class="body scroll-x" style="max-height:620px;overflow:auto">
+        <table class="table">
+          <thead><tr><th>Market</th><th class="r">Mark</th><th class="r">24 h</th><th class="r">24 h under a −2 % floor</th><th class="r">Open interest</th><th class="r">Max lev</th></tr></thead>
+          <tbody id="mk"><tr><td colspan="6"><div class="skel" style="height:300px"></div></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!--include:foot-->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot(); PAGE.common();
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+
+const code = PAGE.code;
+let paused = false, pinned = null, sel = null, filter = '';
+const phase = (t, cur) => { const age = cur - t.round; return age < 1 ? ['hot', 'Closing'] : age < 3 ? ['live', 'Filled'] : t.capped ? ['warn', 'Capped'] : ['final', 'Rebated']; };
+function todayCount(cur) {
+  const mid = Math.floor((Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()) - NET.EPOCH) / CONFIG.slotMs);
+  let n = 0; for (let r = Math.max(0, mid); r < cur; r++) n += NET.count(r); return n;
+}
+let todayN = null, todayAt = 0;
+function render() {
+  const cur = pinned ?? NET.now(), lead = NET.regionOf(cur), win = Math.floor(cur / CONFIG.window), first = win * CONFIG.window;
+  if (todayN === null || cur - todayAt > 200) { todayN = todayCount(cur); todayAt = cur; }
+  const st = NET.stats();
+  $('#fRound').textContent = NN.int(cur);
+  $('#fLead').textContent = `${code(lead)} · ${CONFIG.regions[lead][1]}`;
+  $('#fToday').textContent = NN.int(todayN + (cur - todayAt) * .9);
+  $('#fFill').textContent = PAGE.ms(st.fill50);
+  let ts = NET.recent(filter ? 400 : 14, cur);
+  if (filter) ts = ts.filter((t) => t.label.toLowerCase().includes(filter) || t.market.toLowerCase().includes(filter)).slice(0, 14);
+  $('#feedAside').textContent = filter ? `Filtered: ${filter.toUpperCase()} · ${ts.length} shown` : 'Newest first · click a row';
+  $('#feed').innerHTML = ts.length ? ts.map((t) => { const [tone, ph] = phase(t, cur); return `<tr data-id="${t.id}"${sel && sel.id === t.id ? ' data-sel' : ''}><td class="mono">${t.id}</td><td><b>${t.label}</b>${t.market.includes(':') ? ` <span class="faint t-small">${t.market.split(':')[0]}</span>` : ''}</td><td>${t.side} ${t.lev}×</td><td class="r mono">${PAGE.usd(t.L)}</td><td class="r mono">${NN.num(t.bps, 2)} bps</td><td class="r mono">${PAGE.ms(t.filled)} ms</td><td class="r mono">${PAGE.usd(t.payout)}</td><td><span class="chip" data-tone="${tone}"><i></i>${ph}</span></td></tr>`; }).join('') : '<tr><td colspan="8" class="faint">No trips for that market in the last 400.</td></tr>';
+  $('#winNo').textContent = NN.int(win);
+  $('#winCode').textContent = code(lead); $('#winCity').textContent = CONFIG.regions[lead][1] + ' leads';
+  $('#cells').style.setProperty('--n', CONFIG.window);
+  $('#cells').innerHTML = Array.from({ length: CONFIG.window }, (_, i) => `<i${first + i === cur ? ' data-now' : ''} style="background:${first + i <= cur ? NN.heat(NET.heatOf(first + i, cur)) : ''}"></i>`).join('');
+  const last = ts[0] || NET.lastTrip(cur);
+  if (last) $('#nodeList').innerHTML = CONFIG.regions.map(([c, city], i) => `<li><span class="k">${c}</span><span>${city}${i === last.lead ? ' · lead' : ''}</span><span class="mono ${last.arrive[i] === null ? '' : 'muted'}" style="${last.arrive[i] === null ? 'color:var(--bad)' : ''}">${last.arrive[i] === null ? 'no signature' : PAGE.ms(last.arrive[i]) + ' ms'}</span></li>`).join('');
+  NN.lastN($('#lastn'), Array.from({ length: 64 }, (_, i) => Math.min(1, NET.count(cur - 64 + i) / 3)));
+  if (!sel || (!pinned && sel.auto)) { const t = NET.lastTrip(cur); if (t && (!sel || t.id !== sel.id)) show(t, true); }
+}
+function show(t, auto) {
+  sel = t; sel.auto = !!auto;
+  $('#detailTitle').textContent = `Trip ${t.id} · ${t.label} ${t.side.toLowerCase()} · ${PAGE.utc(t.t0)} UTC`;
+  PAGE.tripTimeline($('#timeline'), t);
+  const row = (k, v) => `<dt class="faint">${k}</dt><dd class="mono">${v}</dd>`;
+  $('#detail').innerHTML = [
+    row('Market', t.market), row('Trader', NN.short(t.trader, 6, 4)), row('Notional', PAGE.usd(t.notional)), row('Floor L', `${PAGE.usd(t.L)} · ${NN.num(t.floorPct, 1)} %`),
+    row('Loss ℓ', PAGE.usd(t.loss)), row('Overshoot ε', `${PAGE.usd(t.eps)} · ${NN.num(t.bps, 2)} bps`), row('Rebate r', PAGE.usd(t.payout) + (t.capped ? ' · capped' : '')), row('Net', PAGE.usd(t.net)),
+    row('Read gap', PAGE.ms(t.gap) + ' ms'), row('Tripped by', code(t.tripBy)), row('Quorum', PAGE.ms(t.quorum) + ' ms'), row('Filled', PAGE.ms(t.filled) + ' ms'),
+  ].join('');
+  if (!auto) history.replaceState(null, '', '#trip/' + t.id);
+}
+$('#feed').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; const [r, k] = tr.dataset.id.split('-').map(Number); show(NET.trip(r, k - 1)); render(); });
+
+/* markets: live marks, sorted by move */
+let mkSort = 'chg';
+function markets() {
+  const st = HL.st; if (!st.markets.length) return;
+  $('#hlChip').dataset.tone = st.mode === 'live' ? 'live' : 'final';
+  $('#hlChip').lastChild.textContent = st.mode === 'live' ? `Hyperliquid live · ${PAGE.utc(st.t)}` : `Hyperliquid snapshot · ${PAGE.utc(st.t)}`;
+  const L = CONFIG.floorPct;
+  let ms = st.markets.slice().sort((a, b) => b.chg - a.chg);
+  $('#movers').innerHTML = [...ms.slice(0, 4), ...ms.slice(-4)].map((m) => `<li><span class="k">${m.chg >= 0 ? '▲' : '▼'}</span><span><b>${m.label}</b> <span class="faint mono t-small">${fmtPx(m.px)}</span></span><span class="mono" style="color:${m.chg >= 0 ? 'var(--ok)' : 'var(--bad)'}">${m.chg >= 0 ? '+' : ''}${NN.num(m.chg, 2)} %</span></li>`).join('');
+  if (filter) ms = ms.filter((m) => m.name.toLowerCase().includes(filter));
+  $('#mkAside').textContent = `${ms.length} of ${st.markets.length} perps · ${st.mode === 'live' ? 'live' : 'snapshot'}`;
+  $('#mk').innerHTML = ms.map((m) => { const f = Math.max(m.chg, -L), hit = m.chg <= -L; return `<tr><td><b>${m.label}</b>${m.name.includes(':') ? ` <span class="faint t-small">${m.name.split(':')[0]}</span>` : ''}</td><td class="r mono">${fmtPx(m.px)}</td><td class="r mono" style="color:${m.chg >= 0 ? 'var(--ok)' : 'var(--bad)'}">${m.chg >= 0 ? '+' : ''}${NN.num(m.chg, 2)} %</td><td class="r mono"${hit ? ' style="color:var(--accent-hi)"' : ''}>${f >= 0 ? '+' : ''}${NN.num(f, 2)} %${hit ? ' · floor' : ''}</td><td class="r mono">$${NN.num(m.oi, 1)}M</td><td class="r mono">${m.lev}×</td></tr>`; }).join('');
+}
+const fmtPx = (p) => (p >= 1000 ? NN.num(p, 1) : p >= 1 ? NN.num(p, 3) : p.toPrecision(4));
+HL.on(markets);
+
+/* search: a trip id opens it, anything else filters trips and markets */
+const inp = $('.search input');
+inp.addEventListener('input', () => { const v = inp.value.trim(); if (/^\d+-\d+$/.test(v)) return; filter = v.toLowerCase(); render(); markets(); });
+inp.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const v = inp.value.trim(); if (/^\d+-\d+$/.test(v)) { const [r, k] = v.split('-').map(Number); if (k >= 1 && k <= NET.count(r)) { show(NET.trip(r, k - 1)); $('#trip').scrollIntoView({ behavior: 'smooth' }); } } });
+addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); inp.focus(); } });
+
+const pause = (p) => { paused = p; pinned = p ? NET.now() : null; $('#pause').textContent = p ? 'Resume live' : 'Pause'; $('#pause').className = p ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'; const s = $('#status'); s.dataset.tone = p ? 'final' : 'live'; s.lastChild.textContent = p ? 'Paused' : 'Live'; render(); };
+const step = (d) => { if (!paused) pause(true); pinned += d; sel = null; render(); };
+$('#pause').onclick = () => pause(!paused); $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
+addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; if (e.key === ' ') { e.preventDefault(); pause(!paused); } if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
+
+/* deep links: #trip/21519-1 or #market/SOL */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('trip/')) { const [r, k] = h.slice(5).split('-').map(Number); if (r && k && k <= NET.count(r)) { show(NET.trip(r, k - 1)); setTimeout(() => $('#trip').scrollIntoView(), 50); } }
+  if (h.startsWith('market/')) { filter = h.slice(7).toLowerCase(); inp.value = h.slice(7); }
+}
+let started = false;
+HL.on(() => { if (started) return; started = true; route(); render(); });
+setTimeout(() => { if (!started) { started = true; route(); render(); } }, 2500);
+setInterval(() => { if (started && !paused && !document.hidden) render(); }, 1000);
+
+</script>
+</body>
+</html>

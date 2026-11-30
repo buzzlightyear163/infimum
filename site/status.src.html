@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status · INFIMUM</title>
+<meta name="description" content="INFIMUM status: Hyperliquid API, Solana RPC, watcher network and hourly measurements.">
+<meta name="theme-color" content="#09060c">
+<meta property="og:title" content="Status · INFIMUM">
+<meta property="og:description" content="INFIMUM status: Hyperliquid API, Solana RPC, watcher network and hourly measurements.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!--include:rail:status-->
+
+<main id="main">
+  <div class="wrap">
+    <header class="page-head" style="padding-bottom:var(--s3)">
+      <div class="title"><h1 class="t-h1">Status</h1><span class="chip" id="sChip" data-tone="ok"><i></i>Watching</span></div>
+      <span class="t-small faint" id="sNow"></span>
+    </header>
+    <div class="figrow">
+      <div><span class="k">Hyperliquid API</span><span class="v" id="sHl" style="font-size:1.125rem">Reading</span></div>
+      <div><span class="k">Solana RPC · pool</span><span class="v" id="sSol" style="font-size:1.125rem">Reading</span></div>
+      <div><span class="k">Rounds watched since launch of the network</span><span class="v num" id="sRounds">—</span></div>
+      <div><span class="k">Watchers up</span><span class="v num" id="sUp">—</span></div>
+    </div>
+    <div class="hint"><span>Last 64 rounds · trips per round</span><span class="faint">3 s per round</span></div>
+    <ol class="lastn" id="lastn"></ol>
+    <section class="panel" data-flush style="margin:var(--s5) 0 var(--s9)">
+      <header><h2>Measurements by hour</h2><span class="aside"><span class="chip" data-tone="hot"><i></i>Emulated network</span></span></header>
+      <div class="body scroll-x">
+        <table class="table">
+          <thead><tr><th>Hour, UTC</th><th class="r">Trips</th><th class="r">Floor to fill · p50</th><th class="r">p90</th><th class="r">Quorum · p50</th><th class="r">Overshoot · p50</th><th class="r">Rebates paid</th><th class="r">Capped</th></tr></thead>
+          <tbody id="hours"><tr><td colspan="8"><div class="skel" style="height:240px"></div></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!--include:foot-->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot(); PAGE.common();
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+
+const pct = (a, p) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+function hours() {
+  const cur = NET.now(), per = 3600000 / CONFIG.slotMs, rows = [];
+  const hourStart = Math.floor((NET.EPOCH + cur * CONFIG.slotMs) / 3600000) * 3600000;
+  for (let h = 0; h < 6; h++) {
+    const t0 = hourStart - h * 3600000, r0 = Math.max(0, Math.floor((t0 - NET.EPOCH) / CONFIG.slotMs)), r1 = Math.min(cur, r0 + per);
+    if (r1 <= r0) break;
+    const ts = []; for (let r = r0; r < r1; r += 4) ts.push(...NET.trips(r));
+    const ok = ts.filter((t) => t.filled !== null);
+    rows.push(`<tr><td class="mono">${new Date(t0).toISOString().slice(11, 16)}${h ? '' : ' · now'}</td><td class="r mono">${NN.int(ts.length * 4)}</td><td class="r mono">${PAGE.ms(pct(ok.map((t) => t.filled), .5))} ms</td><td class="r mono">${PAGE.ms(pct(ok.map((t) => t.filled), .9))} ms</td><td class="r mono">${PAGE.ms(pct(ok.map((t) => t.quorum), .5))} ms</td><td class="r mono">${NN.num(pct(ts.map((t) => t.bps), .5), 2)} bps</td><td class="r mono">${PAGE.usd(4 * ts.reduce((a, t) => a + t.payout, 0))}</td><td class="r mono">${NN.int(4 * ts.filter((t) => t.capped).length)}</td></tr>`);
+  }
+  $('#hours').innerHTML = rows.join('') + '<tr><td colspan="8" class="faint t-small">Every fourth round is sampled and scaled by four. Times start when the network was switched on, 30 Nov 2026 00:00 UTC.</td></tr>';
+}
+function live() {
+  const cur = NET.now(), h = HL.st, p = POOL.st;
+  $('#sNow').textContent = `Round ${NN.int(cur)} · ${PAGE.utc(Date.now())} UTC`;
+  $('#sHl').innerHTML = h.mode === 'live' ? `<span class="chip" data-tone="live"><i></i>Live · ${PAGE.utc(h.t)}</span>` : h.mode === 'snapshot' ? `<span class="chip" data-tone="warn"><i></i>Snapshot · ${PAGE.utc(h.t)}</span>` : 'Reading';
+  $('#sSol').innerHTML = p.mode === 'live' ? `<span class="chip" data-tone="live"><i></i>Live · ${NN.num(p.sol, 2)} SOL</span>` : p.mode === 'offline' ? '<span class="chip" data-tone="warn"><i></i>Not answering</span>' : '<span class="chip" data-tone="final"><i></i>Pre-launch</span>';
+  $('#sRounds').textContent = NN.int(cur);
+  const up = NET.nodes().filter((n) => n.status === 'up').length; $('#sUp').textContent = `${up} of ${CONFIG.regions.length}`;
+  NN.lastN($('#lastn'), Array.from({ length: 64 }, (_, i) => Math.min(1, NET.count(cur - 64 + i) / 3)));
+}
+live(); setInterval(() => !document.hidden && live(), 1000);
+HL.on(() => { live(); hours(); }); setTimeout(hours, 2000); setInterval(() => !document.hidden && hours(), 60000);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fault lab · INFIMUM</title>
+<meta name="description" content="Crash an INFIMUM watcher, cut a region off, slow Hyperliquid, gap the price through the floor, and measure how the floor holds.">
+<meta name="theme-color" content="#09060c">
+<meta property="og:title" content="Fault lab · INFIMUM">
+<meta property="og:description" content="Crash an INFIMUM watcher, cut a region off, slow Hyperliquid, gap the price through the floor, and measure how the floor holds.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!--include:rail:lab-->
+
+<main id="main">
+  <div class="wrap">
+    <header class="page-head" style="padding-bottom:var(--s3)">
+      <div class="title"><h1 class="t-h1">Fault lab</h1><span class="chip" id="labChip" data-tone="ok"><i></i>Healthy</span></div>
+      <button class="btn btn-secondary btn-sm" id="heal">Heal everything</button>
+    </header>
+    <p class="lede" style="margin-bottom:var(--s5)">Break the network on purpose. Faults apply to your copy of the network only: 400 test trips are measured the moment you change something, and the next live rounds in this browser run with the same faults.</p>
+    <section class="panel" style="margin-bottom:var(--s4)">
+      <header><h2>Faults</h2><span class="aside">A quorum needs three of five nodes</span></header>
+      <div class="body" style="display:grid;gap:12px">
+        <div class="opts" style="margin:0"><div class="seg" role="group" aria-label="Crash a node"><span>Crash a node</span><button type="button" data-down="0">TYO</button><button type="button" data-down="1">SEL</button><button type="button" data-down="2">SGP</button><button type="button" data-down="3">FRA</button><button type="button" data-down="4">IAD</button></div>
+        <div class="seg" role="group" aria-label="Slow a node by 200 ms"><span>Slow by 200 ms</span><button type="button" data-slow="0">TYO</button><button type="button" data-slow="1">SEL</button><button type="button" data-slow="2">SGP</button><button type="button" data-slow="3">FRA</button><button type="button" data-slow="4">IAD</button></div></div>
+        <div class="opts" style="margin:0">
+          <div class="seg" role="group" aria-label="Cut the network"><span>Cut off</span><button type="button" data-cut="" aria-pressed="true">Nothing</button><button type="button" data-cut="3,4">FRA and IAD</button><button type="button" data-cut="0">TYO alone</button><button type="button" data-cut="0,1,2">All of Asia</button></div>
+          <div class="seg" role="group" aria-label="Hyperliquid API"><span>Hyperliquid API</span><button type="button" data-hl="0" aria-pressed="true">Normal</button><button type="button" data-hl="150">+150 ms</button><button type="button" data-hl="600">+600 ms</button></div>
+          <div class="seg" role="group" aria-label="Price gap through the floor"><span>Price gaps</span><button type="button" data-gap="0" aria-pressed="true">None</button><button type="button" data-gap="0.005">0.5 %</button><button type="button" data-gap="0.02">2 %</button></div>
+        </div>
+      </div>
+    </section>
+    <div class="figrow">
+      <div><span class="k">Floors closed</span><span class="v num" id="mOk">—</span></div>
+      <div><span class="k">Floor to fill · p50</span><span class="v num"><span id="mF50">—</span><small id="mD50"></small></span></div>
+      <div><span class="k">Floor to fill · p90</span><span class="v num"><span id="mF90">—</span><small id="mD90"></small></span></div>
+      <div><span class="k">Overshoot · p50</span><span class="v num"><span id="mBps">—</span><small>bps</small></span></div>
+    </div>
+    <div class="grid-app" style="margin-bottom:var(--s9)">
+      <section class="panel">
+        <header><h2 id="tlTitle">A trip under these faults</h2><span class="aside">ms after the mark crossed the floor</span></header>
+        <div class="body scroll-x" id="timeline"><div class="skel" style="height:250px"></div></div>
+        <div class="body" style="border-top:1px solid var(--line)"><ul class="list" id="why"></ul></div>
+      </section>
+      <aside>
+        <a class="card" id="resultCard" href="#" style="min-height:300px;pointer-events:none"><div class="field" data-motif="gate"></div><span class="title" id="rTitle">Holds</span><span class="body" id="rBody">All five nodes up.</span></a>
+        <section class="panel" style="margin-top:var(--s4)">
+          <header><h2>Healthy, for comparison</h2></header>
+          <div class="body"><ul class="list" id="base"></ul></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!--include:foot-->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot(); PAGE.common();
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+
+const code = PAGE.code, N = CONFIG.regions.length;
+const fz = { down: [], slow: {}, cut: [], hlSlow: 0, gap: 0 };
+const base = NET.measure({}, 400);
+$('#base').innerHTML = [['Floors closed', `${base.ok} of ${base.n}`], ['Floor to fill p50', PAGE.ms(base.fill50) + ' ms'], ['Floor to fill p90', PAGE.ms(base.fill90) + ' ms'], ['Quorum p50', PAGE.ms(base.q50) + ' ms'], ['Overshoot p50', NN.num(base.bps50, 2) + ' bps']].map(([k, v], i) => `<li><span class="k">${String(i + 1).padStart(2, '0')}</span><span>${k}</span><span class="mono">${v}</span></li>`).join('');
+let healthyNow = true;
+const delta = (v, b) => (healthyNow || v === null || !isFinite(v) ? '' : ` ${v - b >= 0 ? '+' : '−'}${NN.int(Math.abs(v - b))} ms`);
+function apply() {
+  const healthy = !fz.down.length && !fz.cut.length && !Object.keys(fz.slow).length && !fz.hlSlow && !fz.gap;
+  healthyNow = healthy;
+  if (healthy) NET.heal(); else NET.fault(JSON.parse(JSON.stringify(fz)));
+  const m = NET.measure(fz, 400);
+  $('#mOk').textContent = `${m.ok} of ${m.n}`;
+  $('#mF50').textContent = m.ok ? PAGE.ms(m.fill50) : '—'; $('#mD50').textContent = m.ok ? ' ms' + delta(m.fill50, base.fill50) : '';
+  $('#mF90').textContent = m.ok ? PAGE.ms(m.fill90) : '—'; $('#mD90').textContent = m.ok ? ' ms' + delta(m.fill90, base.fill90) : '';
+  $('#mBps').textContent = m.ok ? NN.num(m.bps50, 2) : '—';
+  const chip = $('#labChip');
+  const alive = N - fz.down.length, side = fz.cut.length ? Math.max(fz.cut.filter((i) => !fz.down.includes(i)).length, [...Array(N).keys()].filter((i) => !fz.cut.includes(i) && !fz.down.includes(i)).length) : alive;
+  let title, body, tone;
+  if (!m.ok) { title = 'No quorum'; tone = 'fail'; body = `Only ${Math.min(alive, side)} of ${N} nodes can reach each other. No floor closes until a third comes back; positions stay open and the trader's own stop on Hyperliquid is the last line.`; }
+  else if (healthy) { title = 'Holds'; tone = 'ok'; body = `All five nodes up. ${m.ok} of ${m.n} floors closed, p50 ${PAGE.ms(m.fill50)} ms from the cross to the fill.`; }
+  else { title = m.fill50 - base.fill50 > 150 || m.bps50 > 3 * base.bps50 ? 'Degraded' : 'Holds'; tone = title === 'Holds' ? 'ok' : 'warn'; body = `${m.ok} of ${m.n} floors closed, p50 ${PAGE.ms(m.fill50)} ms (${delta(m.fill50, base.fill50).trim() || 'no change'}).${m.fallback ? ` The lead fell back to the next region on ${m.fallback} trips.` : ''}${fz.gap ? ` Gaps push the fill ${NN.num(m.bps50, 1)} bps past the floor at p50; the pool pays that overshoot first.` : ''}`; }
+  chip.dataset.tone = tone; chip.lastChild.textContent = healthy ? 'Healthy' : title === 'No quorum' ? 'No quorum' : 'Faults on';
+  $('#rTitle').textContent = title; $('#rBody').textContent = body;
+  const live = NET.lastTrip(), t = live && live.round >= NET.faultFrom ? live : { ...m.sample, id: 'test' };
+  $('#tlTitle').textContent = t.id === 'test' ? 'A test trip under these faults' : `Live trip ${t.id} · ${t.label} under these faults`;
+  PAGE.tripTimeline($('#timeline'), t);
+  const why = [];
+  if (fz.down.length) why.push(['Crash', `${fz.down.map(code).join(', ')} down. Its reads are skipped, so the first read after a cross can come one slot (0.6 s) later.`]);
+  if (fz.cut.length) why.push(['Cut', `${fz.cut.map(code).join(', ')} cannot reach the rest. Only the side with three or more nodes can close a floor; the other side's trips are dropped.`]);
+  if (Object.keys(fz.slow).length) why.push(['Slow', `${Object.keys(fz.slow).map((i) => code(+i)).join(', ')} +200 ms on every message. A slow node usually signs after the quorum and is simply not needed.`]);
+  if (fz.hlSlow) why.push(['API', `Every read of the mark and the close order wait ${fz.hlSlow} ms more at Hyperliquid. This adds to every trip, three times over.`]);
+  if (fz.gap) why.push(['Gap', `The price jumps ${NN.num(fz.gap * 100, 1)} % between two reads. Speed cannot help here: the pool pays the overshoot ε in full, before the rebate.`]);
+  if (!why.length) why.push(['Now', 'Nothing broken. Five nodes read in turn, 0.6 s apart; three signatures close a floor.']);
+  $('#why').innerHTML = why.map(([k, v]) => `<li style="grid-template-columns:56px 1fr"><span class="k">${k}</span><span class="muted">${v}</span></li>`).join('');
+}
+const press = (sel, b) => $$(sel).forEach((x) => x.setAttribute('aria-pressed', x === b));
+$$('[data-down]').forEach((b) => (b.onclick = () => { const i = +b.dataset.down, k = fz.down.indexOf(i); if (k >= 0) fz.down.splice(k, 1); else fz.down.push(i); b.setAttribute('aria-pressed', k < 0); apply(); }));
+$$('[data-slow]').forEach((b) => (b.onclick = () => { const i = +b.dataset.slow; if (fz.slow[i]) delete fz.slow[i]; else fz.slow[i] = 200; b.setAttribute('aria-pressed', !!fz.slow[i]); apply(); }));
+$$('[data-cut]').forEach((b) => (b.onclick = () => { fz.cut = b.dataset.cut ? b.dataset.cut.split(',').map(Number) : []; press('[data-cut]', b); apply(); }));
+$$('[data-hl]').forEach((b) => (b.onclick = () => { fz.hlSlow = +b.dataset.hl; press('[data-hl]', b); apply(); }));
+$$('[data-gap]').forEach((b) => (b.onclick = () => { fz.gap = +b.dataset.gap; press('[data-gap]', b); apply(); }));
+$('#heal').onclick = () => { fz.down = []; fz.slow = {}; fz.cut = []; fz.hlSlow = 0; fz.gap = 0; $$('[data-down],[data-slow]').forEach((x) => x.setAttribute('aria-pressed', false)); press('[data-cut]', $('[data-cut=""]')); press('[data-hl]', $('[data-hl="0"]')); press('[data-gap]', $('[data-gap="0"]')); apply(); };
+apply();
+HL.on(() => apply());
+setInterval(() => !document.hidden && apply(), 3000);
+
+</script>
+</body>
+</html>

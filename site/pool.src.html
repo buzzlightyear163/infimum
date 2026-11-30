@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pool · INFIMUM</title>
+<meta name="description" content="The INFIMUM rebate pool: filled by $INFIMUM creator fees on pump.fun, read live from Solana, paying rebates capped at 2 % of the pool per trade.">
+<meta name="theme-color" content="#09060c">
+<meta property="og:title" content="The pool · INFIMUM">
+<meta property="og:description" content="The INFIMUM rebate pool: filled by $INFIMUM creator fees on pump.fun, read live from Solana, paying rebates capped at 2 % of the pool per trade.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!--include:rail:pool-->
+
+<main id="main">
+  <div class="wrap">
+    <header class="page-head" style="padding-bottom:var(--s3)">
+      <div class="title"><h1 class="t-h1">The pool</h1><span class="chip" id="poolLamp" data-tone="final"><i></i>Pre-launch</span></div>
+      <a class="link t-small" href="whitepaper.html#solvency">Why it cannot be drained</a>
+    </header>
+    <p class="lede" style="margin-bottom:var(--s5)">Every $INFIMUM trade on pump.fun pays a creator fee. Those fees land in one public wallet, and that wallet is the pool every rebate is paid from. Its balance is read live from Solana.</p>
+    <div class="readout four">
+      <div><span class="k">In the pool</span><span class="v" id="pSol">0<small>SOL</small></span><span class="t-small faint" id="pUsd">—</span></div>
+      <div><span class="k">Full rebate up to a loss of</span><span class="v" id="pFull">—</span><span class="t-small faint">κ·B / ρ</span></div>
+      <div><span class="k">Paid back, last 600 trips</span><span class="v" id="pPaid">—</span><span class="t-small faint">emulated network</span></div>
+      <div><span class="k">Hit the cap, last 600 trips</span><span class="v" id="pCap">—</span><span class="t-small faint">rebates limited by κ·B</span></div>
+    </div>
+    <div class="formula" style="margin:var(--s6) 0 var(--s7)">
+      <div>
+        <p class="eyebrow">The rule</p>
+        <p class="eq">r = min(<i>ε</i> + <i>ρ</i>·min(ℓ, L), <i>κ</i>·B)</p>
+        <dl class="defs"><dt>ℓ</dt><dd>realized loss</dd><dt>L</dt><dd>the floor, in dollars</dd><dt>ε</dt><dd>overshoot past the floor, paid in full</dd><dt>ρ = 0.50</dt><dd>share of the loss up to the floor paid back</dd><dt>κ = 0.02</dt><dd>most of the pool one rebate can take</dd><dt>B</dt><dd>the pool when the trade closes</dd></dl>
+        <p class="lede">The cap is what keeps the pool alive. A $25 000 pool pays the full 50 % on any loss up to $1 000, and a bigger loss still gets $500. Twenty capped rebates in a row leave two thirds of the pool in place.</p>
+      </div>
+      <figure class="figure" style="padding:var(--s4)"><figcaption class="cap"><span>Rebate against loss, by pool size</span><span class="faint">USD</span></figcaption><div id="capChart"></div></figure>
+    </div>
+    <h2 class="t-h2" style="margin-bottom:var(--s5)">How it fills, how it pays.</h2>
+    <ol class="steps" id="flow" style="grid-template-columns:repeat(4,1fr)"></ol>
+    <section class="panel" data-flush style="margin-bottom:var(--s4)">
+      <header><h2>Rebate record</h2><span class="aside"><span class="chip" data-tone="hot"><i></i>Emulated until mainnet</span></span></header>
+      <div class="body scroll-x">
+        <table class="table">
+          <thead><tr><th>Closed, UTC</th><th>Trip</th><th>Market</th><th class="r">Loss ℓ</th><th class="r">Overshoot ε</th><th class="r">Rebate r</th><th>Paid to</th></tr></thead>
+          <tbody id="record"><tr><td colspan="7"><div class="skel" style="height:260px"></div></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel" style="margin-bottom:var(--s9)">
+      <header><h2>$INFIMUM</h2><span class="aside">pump.fun · Solana</span></header>
+      <div class="body">
+        <dl class="defs" style="grid-template-columns:200px 1fr;font-size:.9375rem" id="token"></dl>
+        <div class="ca" data-ca hidden style="margin-top:var(--s3)"><b>$INFIMUM</b><span class="mint"></span><button class="copy">Copy CA</button><a href="https://pump.fun" rel="noopener">pump.fun</a></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!--include:foot-->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot(); PAGE.common();
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+
+$('#flow').innerHTML = [['Trade', 'Someone buys or sells $INFIMUM on pump.fun.'], ['Fee', 'pump.fun sends the creator fee to the pool wallet, in SOL.'], ['Close', 'A floor trips or a trader closes red on Hyperliquid.'], ['Pay', 'The pool pays r on chain, to the Solana wallet the trader linked.']].map(([n, w], i) => `<li style="--c:${NN.heat(1 - i / 3)}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="name">${n}</span><span class="what">${w}</span></li>`).join('');
+const tok = [['Ticker', '$INFIMUM'], ['Launch', 'pump.fun, on Solana'], ['Supply', '1 000 000 000'], ['Contract', CONFIG.ca || 'Posted at launch'], ['Pool wallet', CONFIG.poolWallet || 'The creator-fee wallet, posted at launch'], ['Role', 'Every trade of $INFIMUM fills the pool. Rebates go to a Hyperliquid address linked to a Solana wallet that holds $INFIMUM.'], ['Not', 'A promise of returns. The pool only pays what fees have put in it.']];
+$('#token').innerHTML = tok.map(([k, v]) => `<dt class="faint" style="font-family:var(--f-sans)">${k}</dt><dd style="color:var(--ink)${/^[1-9A-HJ-NP-Za-km-z]{32,}$/.test(v) ? ';font-family:var(--f-mono);font-size:.8125rem;overflow-wrap:anywhere' : ''}">${v}</dd>`).join('');
+const capChart = () => PAGE.capChart($('#capChart'));
+new ResizeObserver(capChart).observe($('#capChart'));
+async function render() {
+  const st = await POOL.read(), B = NET.poolUsd(), lamp = $('#poolLamp');
+  if (st.mode === 'live') { lamp.dataset.tone = 'live'; lamp.lastChild.textContent = 'Live'; $('#pSol').innerHTML = `${NN.num(st.sol, 2)}<small>SOL</small>`; $('#pUsd').textContent = `${PAGE.usd(st.usd)} at the live SOL mark · ${PAGE.utc(st.t)} UTC`; }
+  else if (st.mode === 'offline') { lamp.dataset.tone = 'warn'; lamp.lastChild.textContent = 'RPC not answering'; }
+  else $('#pUsd').textContent = 'Fills from the first $INFIMUM trade. Until then the network uses an assumed $25 000.';
+  $('#pFull').textContent = PAGE.usd(CONFIG.kappa * B / CONFIG.rho);
+  const s = NET.stats();
+  $('#pPaid').textContent = PAGE.usd(s.paid); $('#pCap').textContent = `${s.capped} of ${s.n}`;
+  $('#record').innerHTML = NET.recent(14).map((t) => `<tr><td class="mono">${PAGE.utc(t.t0 + (t.filled || 0))}</td><td class="mono"><a class="link" href="app.html#trip/${t.id}">${t.id}</a></td><td><b>${t.label}</b> ${t.side.toLowerCase()}</td><td class="r mono">${PAGE.usd(t.loss)}</td><td class="r mono">${PAGE.usd(t.eps)}</td><td class="r mono" style="color:var(--accent-hi)">${PAGE.usd(t.payout)}${t.capped ? ' · cap' : ''}</td><td class="mono faint">${NN.short(t.wallet, 4, 4)}</td></tr>`).join('');
+  capChart();
+}
+HL.on(() => render()); setTimeout(render, 1500); setInterval(() => !document.hidden && render(), 6000);
+
+</script>
+</body>
+</html>

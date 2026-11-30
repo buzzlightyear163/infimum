@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nodes · INFIMUM</title>
+<meta name="description" content="The five INFIMUM watchers: regions, delays to Hyperliquid, signatures, quorum share and the lead schedule.">
+<meta name="theme-color" content="#09060c">
+<meta property="og:title" content="Nodes · INFIMUM">
+<meta property="og:description" content="The five INFIMUM watchers: regions, delays to Hyperliquid, signatures, quorum share and the lead schedule.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!--include:rail:nodes-->
+
+<main id="main">
+  <div class="wrap">
+    <header class="page-head" style="padding-bottom:var(--s3)">
+      <div class="title"><h1 class="t-h1">Nodes</h1><span class="chip" id="nChip" data-tone="ok"><i></i>5 of 5 up</span><span class="chip" data-tone="hot"><i></i>Emulated</span></div>
+      <a class="btn btn-secondary btn-sm" href="run.html">Run a node</a>
+    </header>
+    <p class="lede" style="margin-bottom:var(--s5)">Five watchers, one per region, each with an equal say. Each reads the Hyperliquid mark once per round, 0.6 s after the one before it. Any three of them close a floor.</p>
+    <div class="figrow">
+      <div><span class="k">Nodes up</span><span class="v num" id="fUp">5 of 5</span></div>
+      <div><span class="k">Quorum</span><span class="v num">3<small>of 5</small></span></div>
+      <div><span class="k">Lead now</span><span class="v num" id="fLead">—</span></div>
+      <div><span class="k">Network reads</span><span class="v num">1.67<small>per second</small></span></div>
+    </div>
+    <section class="panel" data-flush style="margin-bottom:var(--s4)">
+      <header><h2>Watchers</h2><span class="aside">Last 600 trips</span></header>
+      <div class="body scroll-x">
+        <table class="table">
+          <thead><tr><th>Node</th><th>City</th><th>Status</th><th class="r">To Hyperliquid</th><th class="r">Signed</th><th class="r">In the quorum</th><th class="r">Tripped first</th><th class="r">Led</th><th class="r">Weight</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="9"><div class="skel" style="height:220px"></div></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <div class="grid-app" style="margin-bottom:var(--s9)">
+      <section class="panel" data-flush>
+        <header><h2>One-way delay between regions</h2><span class="aside">ms, about half a measured round trip</span></header>
+        <div class="body scroll-x"><table class="table" id="matrix"></table></div>
+      </section>
+      <aside>
+        <section class="panel">
+          <header><h2>Why five, why three</h2></header>
+          <div class="body"><p class="t-small muted" style="line-height:1.6">Three of five survives any two nodes failing and never lets two nodes on their own close a position. Tokyo sits next to Hyperliquid's API, so it is usually first to read; Frankfurt and Virginia add distance from Asia, so one bad cloud region cannot stop the floor.</p></div>
+        </section>
+        <section class="panel">
+          <header><h2>Lead schedule</h2><span class="aside">20 rounds each</span></header>
+          <div class="body"><ol class="sched" id="sched" style="margin:0;border:0"></ol></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!--include:foot-->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot(); PAGE.common();
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+
+const code = PAGE.code, N = CONFIG.regions.length;
+$('#matrix').innerHTML = '<thead><tr><th></th>' + CONFIG.regions.map(([c]) => `<th class="r">${c}</th>`).join('') + '<th class="r">Hyperliquid</th></tr></thead><tbody>' + CONFIG.regions.map(([c], i) => `<tr><td class="mono"><b>${c}</b></td>` + CONFIG.regions.map((_, j) => `<td class="r mono ${i === j ? 'faint' : ''}">${i === j ? '·' : NN.num(NET.delay(i, j), 0)}</td>`).join('') + `<td class="r mono">${NN.num(NET.delay(i, 0), i ? 0 : 1)}</td></tr>`).join('') + '</tbody>';
+function render() {
+  const ns = NET.nodes(), up = ns.filter((n) => n.status === 'up').length, cur = NET.now(), lead = NET.regionOf(cur);
+  $('#fUp').textContent = `${up} of ${N}`; $('#nChip').lastChild.textContent = `${up} of ${N} up`; $('#nChip').dataset.tone = up === N ? 'ok' : up >= 3 ? 'warn' : 'fail';
+  $('#fLead').textContent = `${code(lead)} · ${CONFIG.regions[lead][1]}`;
+  $('#rows').innerHTML = ns.map((n) => `<tr><td class="mono"><b>${n.code}-1</b>${n.i === lead ? ' <span class="chip" data-tone="live" style="height:20px;margin-left:6px"><i></i>lead</span>' : ''}</td><td>${n.city}</td><td><span class="chip" data-tone="${n.status === 'up' ? 'ok' : n.status === 'slow' ? 'hot' : 'fail'}"><i></i>${n.status}</span></td><td class="r mono">${NN.num(n.hl, 0)} ms</td><td class="r mono">${NN.int(n.signed)}</td><td class="r mono">${n.n ? NN.num(100 * n.inQuorum / n.n, 0) : 0} %</td><td class="r mono">${NN.int(n.trips)}</td><td class="r mono">${NN.int(n.leads)}</td><td class="r mono">20 %</td></tr>`).join('');
+  const runs = []; let w = Math.floor(cur / CONFIG.window);
+  for (let k = 0; k < 5; k++, w++) runs.push([NET.regionOf(w * CONFIG.window), w]);
+  $('#sched').innerHTML = runs.map(([r, a], k) => `<li style="grid-template-columns:44px 1fr auto"><span class="code">${code(r)}</span><span>${CONFIG.regions[r][1]}</span><span class="in">${k ? 'in ' + NN.int((a * CONFIG.window - cur) * CONFIG.slotMs / 1000) + ' s' : 'now'}</span></li>`).join('');
+}
+render(); HL.on(() => render()); setInterval(() => !document.hidden && render(), 3000);
+
+</script>
+</body>
+</html>

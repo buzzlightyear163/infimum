@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run a node · INFIMUM</title>
+<meta name="description" content="Run an INFIMUM watcher: what it does, requirements, install, configuration and keys.">
+<meta name="theme-color" content="#09060c">
+<meta property="og:title" content="Run a node · INFIMUM">
+<meta property="og:description" content="Run an INFIMUM watcher: what it does, requirements, install, configuration and keys.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!--include:rail:nodes-->
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap">
+      <nav aria-label="Docs"><a href="docs.html">Docs</a><a href="whitepaper.html">Paper</a><a href="run.html" aria-current="page">Run a node</a><a href="pool.html">Pool</a><a href="status.html">Status</a></nav>
+      <div class="end"><label class="search"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg><input placeholder="Search this page" aria-label="Search this page"><span class="mono faint">Ctrl K</span></label></div>
+    </div>
+  </div>
+  <div class="wrap doc">
+    <nav class="doc-nav" aria-label="Sections"><p>Run a node</p><a href="#what">What a watcher does</a><a href="#req">Requirements</a><a href="#install">Install</a><a href="#config">Configure</a><a href="#join">Joining the schedule</a><a href="#keys">Keys</a></nav>
+    <article class="prose">
+      <p class="eyebrow">Run a node</p>
+      <h1>Run a watcher</h1>
+      <p class="lede">Five watchers keep the floor. This is what a watcher does and what it will take to run one.</p>
+      <h2 id="what">What a watcher does</h2>
+      <p>A watcher reads the Hyperliquid mark for every registered position once per round, at its own offset in the schedule. When it sees a position at its floor it signs a trip and sends it to the other watchers. When it receives a trip it re-reads at once and signs if it agrees. In its lead minute it collects signatures and sends the close.</p>
+      <h2 id="req">Requirements</h2>
+      <table><thead><tr><th>Part</th><th>Minimum</th></tr></thead><tbody><tr><td>CPU and memory</td><td>2 vCPU, 2 GB</td></tr><tr><td>Network</td><td>stable, under 150 ms round trip to Tokyo</td></tr><tr><td>Disk</td><td>10 GB</td></tr><tr><td>Keys</td><td>one watcher key; never trader funds</td></tr></tbody></table>
+      <h2 id="install">Install</h2>
+      <p><span class="chip" data-tone="hot"><i></i>next</span> The watcher binary is not public yet. These are the commands it will take.</p>
+      <div class="codeblock"><header><span>shell</span><button class="copy" data-copy-from="#run-a">Copy</button></header><pre id="run-a">curl -fsSL https://get.infimum.network | sh
+infimum keys new --out watcher.key
+infimum watch --region fra --hl https://api.hyperliquid.xyz/info --key watcher.key</pre></div>
+      <h2 id="config">Configure</h2>
+      <div class="codeblock"><header><span>infimum.toml</span><button class="copy" data-copy-from="#run-b">Copy</button></header><pre id="run-b">region   = "fra"
+round_ms = 3000
+offset   = 3           # slot in the read schedule, 0 to 4
+quorum   = 3
+peers    = ["tyo.watch.infimum", "sel.watch.infimum", "sgp.watch.infimum", "iad.watch.infimum"]
+hl       = "https://api.hyperliquid.xyz/info"</pre></div>
+      <h2 id="join">Joining the schedule</h2>
+      <p>The first version runs five fixed watchers, one per region. Opening the set to more operators, with a schedule that grows to more regions and a quorum that grows with it, comes after the rebates go live on chain.</p>
+      <h2 id="keys">Keys</h2>
+      <p>A watcher key signs trips and nothing else. Closing a position needs the agent key a trader approves on Hyperliquid, which can trade but cannot withdraw. In the first live version the lead holds it; a 3-of-5 threshold key across the watchers is the next step, so no single watcher can close anything on its own.</p>
+
+    </article>
+    <nav class="toc" aria-label="On this page"><p>On this page</p><a href="#what">What a watcher does</a><a href="#req">Requirements</a><a href="#install">Install</a><a href="#config">Configure</a><a href="#join">Joining the schedule</a><a href="#keys">Keys</a></nav>
+  </div>
+</main>
+
+<!--include:foot-->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot(); PAGE.common();
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+PAGE.docSpy();
+
+</script>
+</body>
+</html>

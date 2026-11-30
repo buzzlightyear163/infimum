@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFIMUM · The floor under every trade.</title>
+<meta name="description" content="A bounded-loss network for perps on Hyperliquid. Every position gets a hard floor, nodes watch it every round, and a pool filled by $INFIMUM creator fees pays part of every loss back.">
+<meta name="theme-color" content="#09060c">
+<meta property="og:title" content="INFIMUM · The floor under every trade.">
+<meta property="og:description" content="Bounded loss. Open upside. A creator-fee rebate pool under every perp trade on Hyperliquid.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!--include:rail:index-->
+
+<main id="main">
+  <!-- HERO: the horizon is the floor; every Hyperliquid perp stands on it, clamped at -L -->
+  <section class="hero hero-top bleed" data-scene data-label="The floor" data-tone="accent">
+    <div class="horizon" id="hz" data-horizon="intro dive" data-rim=".8" data-flat="2.6"></div>
+    <div class="stand" id="stand" aria-hidden="true">
+      <span class="lbl" id="lblL"><b>inf(PnL) = −2 %</b>floor</span>
+      <span class="lbl" id="lblR" style="text-align:right"><b>sup(PnL) = ∞</b>open</span>
+    </div>
+    <div class="wrap">
+      <a class="chip hero-chip" id="heroChip" href="app.html" data-tone="live" data-arrive="sub"><i></i><span id="heroLive">Reading Hyperliquid</span></a>
+      <h1 class="t-hero"><span class="mask"><span data-arrive="l1">The floor under</span></span><span class="mask"><span data-arrive="l2">every trade.</span></span></h1>
+      <p class="second" data-arrive="sub">Bounded loss. Open upside.</p>
+      <p class="sub" data-arrive="sub">Nodes watch a hard floor under every perp position on Hyperliquid. When a trade closes red, a pool filled by $INFIMUM creator fees pays part of the loss back.</p>
+      <div class="actions" data-arrive="act">
+        <a class="btn btn-primary btn-lg" href="check.html">Check a wallet</a>
+        <a class="btn btn-secondary btn-lg" href="whitepaper.html">Read the paper</a>
+      </div>
+    </div>
+    <dl class="figs wrap" data-arrive="fig">
+      <div><dt>perps under one floor, live</dt><dd><span id="figN" style="font-size:1em;margin:0;color:inherit">358</span><span>perps</span></dd></div>
+      <div><dt>per watch round, 5 nodes</dt><dd>3<span>s</span></dd></div>
+      <div><dt>of each loss paid back, ρ</dt><dd>50<span>%</span></dd></div>
+    </dl>
+    <span class="cue" aria-hidden="true"></span>
+  </section>
+
+  <!-- ONE TRIP: steps + live timeline of the latest trip -->
+  <section class="band" data-scene data-label="One trip" data-tone="hot" aria-labelledby="h-trip">
+    <div class="wrap">
+      <div class="head2">
+        <h2 class="t-display" id="h-trip">Floor to fill,<br>under a second.</h2>
+        <p class="lede">Five nodes read the Hyperliquid mark in turn, so the network looks every 0.6 s. The first node to see a position at its floor signs a trip. The others re-read at once, and three signatures close the position with a reduce-only order.</p>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <figure class="figure">
+        <figcaption class="cap"><span id="tlCap">Reading the network</span><a class="link" id="tlLink" href="app.html">Open trip</a></figcaption>
+        <div class="scroll-x" id="timeline"><div class="skel" style="height:250px"></div></div>
+        <p class="t-small faint" style="margin-top:var(--s3)">One row per node: when its signature reached the lead, in ms after the mark crossed the floor. The hatched span is the wait for the next scheduled read.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- MARKETS: glowing roll of the market where a floor was last hit -->
+  <section class="band black" data-scene data-label="Markets" data-tone="cool" aria-labelledby="h-mk">
+    <div class="wrap center">
+      <div class="roll" id="roll" data-size="lg"><div class="skel" style="height:100%;background:transparent"></div></div>
+      <h2 class="t-h1" id="h-mk" style="max-width:20ch;margin:var(--s6) auto 0">Every market, read every 0.6&nbsp;s.</h2>
+      <p class="lede" id="mkLede" style="margin-top:var(--s4)">Every perp on Hyperliquid: crypto, stocks, FX and commodities. The name above is the market where a floor was hit last.</p>
+      <ol class="sched" id="sched" style="max-width:760px;margin-inline:auto;text-align:left"><li class="faint">Reading the last trips.</li></ol>
+      <a class="btn btn-secondary" href="app.html">Every trip</a>
+    </div>
+  </section>
+
+  <!-- PARTS -->
+  <section class="band line" data-scene data-label="INFIMUM" data-tone="warm" aria-labelledby="h-parts">
+    <div class="wrap">
+      <h2 class="t-h2" id="h-parts" style="max-width:17ch;margin-bottom:var(--s7)">INFIMUM is a floor and everything around it.</h2>
+      <div class="cards">
+        <a class="card" href="check.html"><div class="field" data-motif="payoff"></div><span class="title">Check a wallet</span><span class="body">Paste a Hyperliquid address and see what the pool would have paid on every losing trade.</span></a>
+        <a class="card" href="app.html"><div class="field" data-motif="bodies"></div><span class="title">Explorer</span><span class="body">Every round, trip and close of the network, with the live mark it was read at.</span></a>
+        <a class="card" href="lab.html"><div class="field" data-motif="gate"></div><span class="title">Fault lab</span><span class="body">Crash a node, cut a region off, gap the price through the floor. Watch it hold.</span></a>
+        <a class="card" href="nodes.html"><div class="field" data-motif="orbit"></div><span class="title">Nodes</span><span class="body">Five watchers, their regions, reads, trips and how often they made the quorum.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE POOL: the rebate rule and the live pool -->
+  <section class="band" data-scene data-label="The pool" data-tone="accent" aria-labelledby="h-pool">
+    <div class="wrap formula">
+      <div>
+        <p class="eyebrow">The rebate rule</p>
+        <h2 class="t-h1" id="h-pool" style="max-width:14ch;margin-top:var(--s3)">The pool pays. Up to a cap.</h2>
+        <p class="eq" aria-label="r equals the minimum of epsilon plus rho times the minimum of l and L, and kappa times B">r = min(<i>ε</i> + <i>ρ</i>·min(ℓ, L), <i>κ</i>·B)</p>
+        <dl class="defs">
+          <dt>ℓ</dt><dd>the realized loss of a closed trade</dd>
+          <dt>L</dt><dd>the floor the trader set, in dollars</dd>
+          <dt>ε</dt><dd>overshoot: how far the fill landed past the floor, paid in full</dd>
+          <dt>ρ = 0.50</dt><dd>half of every loss up to the floor comes back</dd>
+          <dt>κ = 0.02</dt><dd>no single rebate takes more than 2 % of the pool</dd>
+          <dt>B</dt><dd>what the pool holds when the trade closes</dd>
+        </dl>
+        <p class="lede">When the pool is deep, ρ decides. When it runs low, κ·B decides, and every trader is still paid in the same proportion. The pool can shrink, but it can never be drained by one trade.</p>
+      </div>
+      <div>
+        <div class="readout">
+          <div><span class="k"><span class="chip" id="poolLamp" data-tone="final"><i></i>Pre-launch</span></span><span class="v" id="poolSol">0<small>SOL</small></span><span class="t-small faint" id="poolUsd">Read live from the creator-fee wallet</span></div>
+          <div><span class="k">Full rebate up to a loss of</span><span class="v" id="poolFull">—</span><span class="t-small faint">κ·B / ρ at the pool below</span></div>
+        </div>
+        <figure class="figure" style="padding:var(--s4)">
+          <figcaption class="cap"><span>Rebate against loss, by pool size</span><span class="faint">USD</span></figcaption>
+          <div id="capChart"></div>
+        </figure>
+        <div class="row-btns" style="margin-top:var(--s4)"><a class="btn btn-primary" href="pool.html">Open the pool</a><a class="btn btn-secondary" href="whitepaper.html#rebate">The rule in the paper</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEASURED -->
+  <section class="band" data-scene data-label="Measured" data-tone="accent" aria-labelledby="h-meas" style="padding-block:var(--s8)">
+    <div class="wrap">
+      <div class="strip-row">
+        <h2 class="t-h3" id="h-meas">Measured here<span class="t-small faint" style="display:block;font-weight:400;margin-top:4px">emulated network, last 600 trips</span></h2>
+        <dl class="readings">
+          <div><dt>Floor to fill</dt><dd><span data-live="fill50">—</span><small>ms · p50</small></dd></div>
+          <div><dt>Quorum</dt><dd><span data-live="q50">—</span><small>ms · p50</small></dd></div>
+          <div><dt>Overshoot</dt><dd><span data-live="bps50" data-digits="2">—</span><small>bps · p50</small></dd></div>
+        </dl>
+        <a class="btn btn-secondary" href="status.html">Every measurement</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECIMEN: the paper -->
+  <section class="band specimen" data-scene data-label="The paper" data-tone="paper" aria-labelledby="h-paper">
+    <div class="wrap">
+      <div class="paper-stage">
+        <figure class="paper-ring" id="ring"><figcaption><span id="ringCap">Reading the round</span><span id="ringCount" class="faint"></span></figcaption></figure>
+      </div>
+      <p class="paper-by">INFIMUM · v0.1 · 30 November 2026</p>
+      <h2 class="paper-title" id="h-paper">Bounded-Loss Execution: Convex Payoffs from a Creator-Fee Rebate Pool</h2>
+      <p class="paper-lede">The paper behind the network: the floor, how five nodes watch it, how creator fees fill the pool, and how a rebate is priced when the pool runs low. Every number in it is measured on this page.</p>
+      <div class="paper-actions"><a class="btn btn-lg btn-ink" href="whitepaper.html">Read the paper</a><a class="link-ink" href="docs.html">Spec</a></div>
+    </div>
+  </section>
+
+  <!-- BUILD / RUN -->
+  <section class="band" data-scene data-label="Build" data-tone="accent" aria-label="Build on it, run it">
+    <div class="wrap build">
+      <div>
+        <p class="eyebrow">Build</p>
+        <p class="code-line">await infimum.floor({ coin: 'SOL', maxLoss: 250 })</p>
+        <div class="row-btns"><a class="btn btn-primary" href="docs.html">Docs</a><a class="btn btn-secondary" href="check.html">Check a wallet</a></div>
+      </div>
+      <div>
+        <p class="eyebrow">Run <span class="chip" data-tone="hot" style="margin-left:6px"><i></i>next</span></p>
+        <div class="cmd"><code id="cmd">infimum watch --region fra --hl https://api.hyperliquid.xyz/info</code><button class="copy" data-copy-from="#cmd">Copy</button></div>
+        <div class="row-btns"><a class="btn btn-secondary" href="nodes.html">Nodes</a><a class="btn btn-secondary" href="run.html">Run a node</a></div>
+      </div>
+      <div class="ca" data-ca hidden><b>$INFIMUM</b><span class="mint"></span><button class="copy">Copy CA</button><a href="pool.html">Pool</a></div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="close bleed" data-scene data-label="The floor" data-tone="accent" aria-labelledby="h-close">
+    <div class="horizon" data-horizon data-rim=".78" data-flat="2.6"></div>
+    <div class="wrap">
+      <h2 class="t-display" id="h-close">The floor holds.</h2>
+      <a class="btn btn-primary btn-lg" href="check.html">Check a wallet</a>
+    </div>
+  </section>
+</main>
+
+<!--include:foot-->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot();
+const $ = (s) => document.querySelector(s);
+
+/* ---------- the payoff field: every perp as a 24 h long, floored at -L, standing on the horizon ---------- */
+function payoffField() {
+  const box = $('#stand'), hz = $('#hz'), hop = NN.horizonOpts(hz), L = CONFIG.floorPct, act = $('.hero .actions');
+  const canvas = document.createElement('canvas'); box.prepend(canvas);
+  const lblL = $('#lblL'), lblR = $('#lblR'), cols = new Map(), born = performance.now();
+  let order = [], f = null, fw = 0, Wc = 0, Hc = 0, q97 = 10;
+  const setup = () => { Wc = box.clientWidth; Hc = box.clientHeight; fw = Math.round(Math.min(820, Math.max(320, Wc * .55))); f = NN.field(canvas, fw, Math.round(fw * Hc / Wc), NN.theme().heat); };
+  setup(); new ResizeObserver(setup).observe(box);
+  HL.on((st) => {
+    order = st.markets.slice().sort((a, b) => a.chg - b.chg);
+    const n = order.length;
+    order.forEach((m, i) => { let c = cols.get(m.name); const tx = n > 1 ? i / (n - 1) : .5; if (!c) { c = { x: tx, h: 0 }; cols.set(m.name, c); } c.tx = tx; c.m = m; });
+    const vs = order.map((m) => Math.max(m.chg, -L) + L).sort((a, b) => a - b);
+    q97 = Math.max(4, vs[Math.floor(vs.length * .97)] || 10);
+    box.dataset.ready = '';
+  });
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  NN.loop(box, (t) => {
+    if (!f || !order.length) return;
+    const rim = NN.rimFn(hz, hop), sc = f.w / Wc, narrow = Wc < 700, g = f.g;
+    const hb = box.getBoundingClientRect(), actB = act.getBoundingClientRect().bottom - hb.top;
+    const xl = narrow ? 10 : 118, xr = Wc - (narrow ? 10 : 36), mid = rim(Wc / 2);
+    const top = narrow ? actB + 16 : Hc * .1, Hmax = Math.max(60, mid - top);
+    /* heights: a monotone power map of max(move, -L) + L, so the floor stays flat and the open side bends up */
+    const P = 1.55, hOf = (v) => Hmax * Math.pow(Math.max(0, v) / q97, P);
+    const grow = NN.introStart && performance.now() - NN.introStart < 6000 ? ease((performance.now() - NN.introStart - 1900) / 1500) : ease((performance.now() - born) / 1100);
+    const vis = 1 - smooth(.05, .55, rim.dive);
+    f.begin();
+    const sw = Math.max(.75, ((xr - xl) / order.length) * .5 * sc);
+    let lastClamp = -1, lastX = xr, lastH = 0;
+    order.forEach((m, i) => {
+      const c = cols.get(m.name); if (!c) return;
+      c.x += (c.tx - c.x) * .1;
+      const clamped = m.chg <= -L, th = hOf(Math.max(m.chg, -L) + L) * grow;
+      c.h += (th - c.h) * .1; m.flash *= .95;
+      const xc = xl + c.x * (xr - xl), X = xc * sc, YF = rim(xc) * sc, Hh = Math.min(c.h, Hmax * 1.3) * sc;
+      const fade = (1 - smooth(Hmax * .8, Hmax * 1.3, c.h)) * vis, fl = m.flash;
+      if (clamped) { lastClamp = i; g.globalAlpha = (.6 + .4 * fl) * vis; g.beginPath(); g.arc(X, YF - .4, 1.15 + .7 * fl, 0, 7); g.fill(); return; }
+      const crest = Math.min(Hh, 6 * sc + Hh * .06), br = .8 + .2 * Math.sin(.8 * t + i * .37);
+      g.globalAlpha = (.06 + .3 * fl) * fade; g.fillRect(X - sw / 2, YF - Hh, sw, Hh);
+      g.globalAlpha = (.12 + .3 * fl) * fade; g.fillRect(X - sw / 2, YF - Hh, sw, crest);
+      g.globalAlpha = (.62 * br + .35 * fl) * fade; g.beginPath(); g.arc(X, YF - Hh, .9 + .8 * fl, 0, 7); g.fill();
+      if (i === order.length - 1) { lastX = xc; lastH = Math.min(c.h, Hmax); }
+    });
+    /* the floor itself: where every loss beyond -L lands */
+    if (lastClamp >= 0) {
+      const xe = xl + (cols.get(order[lastClamp].name).x) * (xr - xl);
+      g.globalAlpha = .55 * vis; g.lineWidth = 1.3; g.beginPath();
+      for (let x = xl - 20; x <= xe + 2; x += 6) { const y = rim(x) * sc - .4; x === xl - 20 ? g.moveTo(x * sc, y) : g.lineTo(x * sc, y); }
+      g.stroke();
+    }
+    f.present(1.5, 1.25, .02, Math.floor(t * 24), .85);
+    lblL.style.transform = `translate(${xl + 6}px, ${rim(xl + 6) - 62}px)`;
+    lblR.style.transform = `translate(calc(${xr - 4}px - 100%), ${Math.max(narrow ? actB + 10 : 0, rim(xr) - lastH * grow - 46)}px)`;
+    lblL.style.opacity = lblR.style.opacity = box.dataset.ready !== undefined ? vis * grow : 0;
+  }, 40);
+}
+payoffField();
+
+HL.on((st) => {
+  const n = st.markets.length;
+  $('#figN').textContent = n;
+  $('#heroLive').textContent = `${n} perps · floor −${CONFIG.floorPct} % · ` + (st.mode === 'live' ? 'live from Hyperliquid' : `snapshot ${new Date(st.t).toISOString().slice(11, 16)} UTC`);
+  $('#heroChip').dataset.tone = st.mode === 'live' ? 'live' : 'final';
+  $('#mkLede').textContent = `All ${n} perps on Hyperliquid: crypto, stocks, FX and commodities. The name above is the market where a floor was hit last.`;
+});
+PAGE.common();
+
+/* steps */
+$('#steps').innerHTML = CONFIG.steps.map(([nm, w], i) => `<li style="--c:${NN.heat(1 - i / (CONFIG.steps.length - 1))}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="name">${nm}</span><span class="what">${w}</span></li>`).join('');
+
+/* timeline of the latest trip */
+const code = PAGE.code, tripTimeline = PAGE.tripTimeline;
+let shown = '';
+function drawTrip() {
+  const t = NET.lastTrip(); if (!t || t.id === shown) return; shown = t.id;
+  $('#tlCap').textContent = `Trip ${t.id} · ${t.label} ${t.side.toLowerCase()} ${t.lev}× · floor ${PAGE.usd(t.L)} · ${code(t.lead)} leads`;
+  $('#tlLink').href = `app.html#trip/${t.id}`;
+  tripTimeline($('#timeline'), t);
+}
+
+/* markets roll + last trips */
+let roll = null, words = [];
+function drawMarkets() {
+  const ts = NET.recent(5); if (!ts.length) return;
+  if (!roll && HL.st.markets.length) { words = HL.st.markets.map((m) => m.label); $('#roll').innerHTML = ''; roll = NN.roll($('#roll'), words); }
+  if (roll) { const i = words.indexOf(ts[0].label); if (i >= 0) roll.set(i); }
+  $('#sched').innerHTML = ts.map((t) => `<li><span class="code">${t.label}</span><span>${t.side} ${t.lev}× · floor ${PAGE.usd(t.L)}</span><span class="win">overshoot ${NN.num(t.bps, 2)} bps</span><span class="in">${PAGE.ago(t.t0 + (t.filled || 0))}</span></li>`).join('');
+}
+
+/* the pool: live reading + rebate curves */
+const capChart = () => PAGE.capChart($('#capChart'));
+async function drawPool() {
+  const st = await POOL.read(), B = NET.poolUsd();
+  const lamp = $('#poolLamp');
+  if (st.mode === 'live') { lamp.dataset.tone = 'live'; lamp.lastChild.textContent = 'Live pool'; $('#poolSol').innerHTML = `${NN.num(st.sol, 2)}<small>SOL</small>`; $('#poolUsd').textContent = `${PAGE.usd(st.usd)} at the live SOL mark`; }
+  else { $('#poolUsd').textContent = 'Read live from the creator-fee wallet once $INFIMUM launches. Until then the network uses an assumed $25 000.'; }
+  $('#poolFull').innerHTML = `${PAGE.usd(CONFIG.kappa * B / CONFIG.rho)}`;
+  capChart();
+}
+new ResizeObserver(() => capChart()).observe($('#capChart'));
+
+/* measured: count up once, from the emulated network */
+function drawMeasured() {
+  const st = NET.stats();
+  document.querySelectorAll('[data-live]').forEach((el) => {
+    const to = st[el.dataset.live], d = +(el.dataset.digits || 0);
+    if (el.dataset.done) { el.textContent = NN.num(to, d); return; }
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; io.disconnect(); el.dataset.done = '1';
+      const t0 = performance.now(), step = (n) => { const p = Math.min(1, (n - t0) / 1200); el.textContent = NN.num(to * (1 - Math.pow(1 - p, 3)), d); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+    io.observe(el);
+  });
+}
+
+/* the paper ring: one segment per round of the window, one group per node */
+NN.ring($('#ring'), () => {
+  const cur = NET.now(), first = cur - (cur % CONFIG.window);
+  return { heats: Array.from({ length: CONFIG.window }, (_, i) => (first + i <= cur ? .3 + .7 * NET.heatOf(first + i, cur) : .12)), groups: CONFIG.regions.length, per: 3, on: NET.regionOf(cur) };
+});
+function drawRing() {
+  const cur = NET.now(), lead = NET.regionOf(cur);
+  $('#ringCap').textContent = `Round ${NN.int(cur)} · ${CONFIG.regions[lead][1]} leads`;
+  $('#ringCount').textContent = `Round ${(cur % CONFIG.window) + 1} of ${CONFIG.window} · ${NET.trips(cur - 1).length} trips last round`;
+}
+
+let ready = false;
+HL.on(() => { if (ready) return; ready = true; drawTrip(); drawMarkets(); drawMeasured(); drawPool(); });
+setInterval(() => { if (!ready) return; drawTrip(); drawMarkets(); }, 1000);
+setInterval(drawRing, 250); drawRing();
+setInterval(() => ready && drawMeasured(), 15000);
+</script>
+</body>
+</html>

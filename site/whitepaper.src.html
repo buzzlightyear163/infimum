@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bounded-Loss Execution · INFIMUM</title>
+<meta name="description" content="Bounded-Loss Execution: Convex Payoffs from a Creator-Fee Rebate Pool. The INFIMUM paper: the floor, the watchers, the pool and the rebate rule.">
+<meta name="theme-color" content="#09060c">
+<meta property="og:title" content="Bounded-Loss Execution · INFIMUM">
+<meta property="og:description" content="Bounded-Loss Execution: Convex Payoffs from a Creator-Fee Rebate Pool. The INFIMUM paper: the floor, the watchers, the pool and the rebate rule.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!--include:rail:whitepaper-->
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap">
+      <nav aria-label="Docs"><a href="docs.html">Docs</a><a href="whitepaper.html" aria-current="page">Paper</a><a href="run.html">Run a node</a><a href="pool.html">Pool</a><a href="status.html">Status</a></nav>
+      <div class="end"><label class="search"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg><input placeholder="Search this page" aria-label="Search this page"><span class="mono faint">Ctrl K</span></label></div>
+    </div>
+  </div>
+  <div class="wrap doc">
+    <nav class="doc-nav" aria-label="Sections"><p>Paper · v0.1 · 30 November 2026</p><a href="#abstract">Abstract</a><a href="#model">1. Model</a><a href="#floor">2. The floor</a><a href="#watching">3. Watching</a><a href="#overshoot">4. Overshoot</a><a href="#pool">5. The pool</a><a href="#rebate">6. The rebate rule</a><a href="#solvency">7. Solvency</a><a href="#payoff">8. The payoff</a><a href="#measured">9. Measured</a><a href="#limits">10. What is live, and what is not</a><a href="#references">References</a></nav>
+    <article class="prose">
+      <p class="eyebrow">Paper · v0.1 · 30 November 2026</p>
+      <h1>Bounded-Loss Execution: Convex Payoffs from a Creator-Fee Rebate Pool</h1>
+      <p class="lede">INFIMUM. How a floor under every perp position on Hyperliquid, five watchers and a pool of creator fees turn a linear payoff into a convex one.</p>
+      <h2 id="abstract">Abstract</h2>
+      <p>A perpetual future has a payoff that is linear in price: what can be won can also be lost, and with leverage the loss can reach the whole margin. We describe <strong>INFIMUM</strong>, a network that gives every perp position on Hyperliquid a hard floor and a partial refund. The trader sets a floor <code>L</code> in dollars. Five watcher nodes read the Hyperliquid mark in a staggered schedule, so the network looks every 0.6 s; three signatures close a position once its PnL reaches <code>−L</code>. When a trade closes at a loss, a pool funded by the creator fees of the $INFIMUM token pays back a share <code>ρ</code> of the loss, capped at a share <code>κ</code> of the pool. The result is a convex payoff: bounded below, open above. We give the rule, its two regimes, the overshoot past the floor, and the condition under which the floor is exact. Every figure in Section 9 is measured live on this site.</p>
+      <h2 id="model">1. Model</h2>
+      <p>A position has signed size <code>q</code>, entry price <code>p₀</code> and mark <code>p(t)</code>. Its unrealized PnL is <code>x(t) = q·(p(t) − p₀)</code>. The trader registers a floor <code>L &gt; 0</code>, in dollars, for that position. A trade ends either when the trader closes it, with realized PnL <code>x</code>, or when the network closes it at the floor.</p>
+      <p>We write <code>ℓ = max(0, −x)</code> for the realized loss and <code>B</code> for the pool balance at the moment the trade closes, in dollars at the live SOL mark. The network has <code>n = 5</code> watcher nodes, a quorum <code>k = 3</code> and a round of <code>Δ = 3 s</code>.</p>
+      <h2 id="floor">2. The floor</h2>
+      <p>The floor is a promise about the worst case: the loss of a position is stopped at <code>L</code>. It is set in dollars, not as a price, so that the same floor means the same thing on any market and any leverage. A floor of $250 on a 10× SOL long and a floor of $250 on a 2× gold short both mean the trader cannot lose more than $250 on that position, before the rebate.</p>
+      <p>A floor trips when the mark-based PnL reaches it: <code>x(t) ≤ −L</code>. Using the mark, not the last trade, keeps one thin print from closing a position. The close is a reduce-only order, so it can shrink the position but never open a new one.</p>
+      <div class="callout">Hyperliquid's own stop orders also bound a loss. What they cannot do is pay part of it back. INFIMUM needs the floor so that every rebate has a known maximum.</div>
+      <h2 id="watching">3. Watching</h2>
+      <p>Each node reads the mark once per round. The reads are staggered: node <code>i</code> reads at <code>i·Δ/n</code> into the round, so the network as a whole reads every <code>Δ/n = 0.6 s</code> while each node reads only every 3 s. A trip runs in five steps.</p>
+      <ol>
+        <li><strong>Read.</strong> The mark crosses the floor at some moment. The next scheduled read comes after a wait <code>g</code>, uniform on <code>[0, Δ/n)</code>, so <code>E[g] = 0.3 s</code>.</li>
+        <li><strong>Trip.</strong> The node that sees <code>x ≤ −L</code> signs a trip and sends it to the other four.</li>
+        <li><strong>Confirm.</strong> A node that receives a trip re-reads the mark at once instead of waiting for its slot. If it agrees, it signs.</li>
+        <li><strong>Quorum.</strong> Signatures go to the lead. The third one to arrive is the quorum.</li>
+        <li><strong>Close.</strong> The lead sends the reduce-only order to Hyperliquid and records the fill.</li>
+      </ol>
+      <p>The lead rotates: one region leads for 20 rounds, one minute, then the next. If the lead is down, or cut off from the other nodes, the next region in the schedule takes over after a 250 ms timeout. A node that cannot reach two others cannot form a quorum on its own, so a minority split off from the network can never close a position.</p>
+      <p>The delay from the cross to the fill is</p>
+      <p class="eq">τ = g + r<sub>first</sub> + d<sub>trip</sub> + r<sub>peer</sub> + d<sub>lead</sub> + 2·h<sub>lead</sub></p>
+      <p>where <code>r</code> is a round trip to Hyperliquid's API in Tokyo, <code>d</code> a one-way delay between regions and <code>h</code> the one-way delay from the lead to Hyperliquid. With nodes in Tokyo, Seoul, Singapore, Frankfurt and Virginia, the quorum is usually Tokyo, Seoul and Singapore, and the far regions sign after it.</p>
+      <h2 id="overshoot">4. Overshoot</h2>
+      <p>The price keeps moving during <code>τ</code>, so the fill lands past the floor by an overshoot <code>ε</code>. For a position of notional <code>N</code> on a market with volatility <code>σ</code> per square-root second,</p>
+      <p class="eq">ε ≈ N·( σ·√τ·|Z| + s ),   Z ~ N(0, 1)</p>
+      <p>with <code>s</code> the half-spread and impact of the close. For a market moving 2 % a day, <code>σ ≈ 6.8·10⁻⁵ /√s</code>, and at <code>τ = 0.7 s</code> the first term is about 0.6 bps of notional. Overshoot is small because the network is fast and the pool is deep compared with it. It is large in one case speed cannot help: a gap, where the price jumps through the floor between two reads. That is why the rule below pays <code>ε</code> before anything else.</p>
+      <h2 id="pool">5. The pool</h2>
+      <p>The pool is one public Solana wallet: the creator-fee wallet of the $INFIMUM token on pump.fun. Every buy and sell of $INFIMUM pays a creator fee into it. Writing <code>V(t)</code> for trading volume in $INFIMUM and <code>φ</code> for the creator-fee rate, the balance moves as</p>
+      <p class="eq">dB = φ·V(t)·dt − Σ r<sub>j</sub></p>
+      <p>Nothing else goes in and nothing else comes out. The pool does not trade, lend or stake. Its balance is read live from Solana on every page of this site.</p>
+      <h2 id="rebate">6. The rebate rule</h2>
+      <p>When a trade closes with loss <code>ℓ</code>, the pool pays</p>
+      <p class="eq">r = min( ε + ρ·min(ℓ, L),  κ·B ),   ε = max(0, ℓ − L)</p>
+      <p>with <code>ρ = 0.50</code> and <code>κ = 0.02</code>. The rule has two regimes.</p>
+      <ul>
+        <li><strong>Deep pool</strong>, <code>κ·B ≥ ε + ρ·L</code>: the overshoot is paid in full and half of the loss up to the floor comes back. The trader's worst case is exactly <code>−(1 − ρ)·L</code>.</li>
+        <li><strong>Low pool</strong>, <code>κ·B &lt; ε + ρ·L</code>: the rebate is <code>κ·B</code>. Every trader in this regime gets the same share of what the pool holds.</li>
+      </ul>
+      <p>The boundary between the two is <code>B* = (ρ·L + ε)/κ ≈ 25·L</code>. A pool of $25 000 pays the full rule on floors up to about $1 000; a pool the size of Rebatiq's, $2 500, on floors up to about $100.</p>
+      <p>Rebates are paid in SOL, on chain, to a Solana wallet the trader has linked to the Hyperliquid address. To be paid, that wallet must hold $INFIMUM when the trade closes.</p>
+      <h2 id="solvency">7. Solvency</h2>
+      <p>No single payout can take more than <code>κ</code> of the pool, so after <code>m</code> payouts in a row with no fees coming in,</p>
+      <p class="eq">B<sub>m</sub> ≥ (1 − κ)<sup>m</sup>·B<sub>0</sub></p>
+      <p>Twenty capped rebates leave 67 % of the pool, a hundred leave 13 %. The pool shrinks geometrically and never reaches zero. What changes as it shrinks is the regime: more trades fall into the low-pool case and receive <code>κ·B</code> instead of the full rule.</p>
+      <p>In a steady state the inflow equals the expected outflow, <code>φ·V = λ·E[r]</code>, where <code>λ</code> is the rate of losing trades that claim. Because <code>r</code> is capped by <code>κ·B</code>, the outflow falls as the pool falls, so there is always a balance <code>B̂</code> at which the two meet. More volume in $INFIMUM means a larger <code>B̂</code> and a larger share of trades on the full rule.</p>
+      <h2 id="payoff">8. The payoff</h2>
+      <p>Write <code>x</code> for the PnL a trade would have had without INFIMUM. In the deep-pool regime, the PnL with INFIMUM is</p>
+      <p class="eq">f(x) = x for x ≥ 0;   (1 − ρ)·x for −L ≤ x &lt; 0;   −(1 − ρ)·L for x &lt; −L</p>
+      <p>The slopes are 0, then <code>1 − ρ</code>, then 1. They only increase, so <code>f</code> is convex: the downside is bounded and flattened, the upside is untouched. This is the infimum in the name,</p>
+      <p class="eq">inf f = −(1 − ρ)·L   (deep pool),     inf f = −L − ε + κ·B   (low pool)</p>
+      <p>The floor at <code>−L</code> itself is exact whenever <code>κ·B ≥ ε</code>, which for a $25 000 pool means any position up to several million dollars of notional at a 1 bps overshoot.</p>
+      <h2 id="measured">9. Measured</h2>
+      <p>These figures are measured on this site from the last 600 trips of the emulated network, against live Hyperliquid prices. They refresh while you read.</p>
+      <table><thead><tr><th>Measure</th><th>p50</th><th>p90</th></tr></thead><tbody>
+        <tr><td>Wait for the next read, <code>g</code></td><td class="num-live" data-m="gap50">—</td><td class="faint">uniform, 0 to 600 ms</td></tr>
+        <tr><td>Cross to quorum</td><td class="num-live" data-m="q50">—</td><td class="num-live" data-m="q90">—</td></tr>
+        <tr><td>Cross to fill, <code>τ</code></td><td class="num-live" data-m="fill50">—</td><td class="num-live" data-m="fill90">—</td></tr>
+        <tr><td>Overshoot <code>ε</code>, bps of notional</td><td class="num-live" data-m="bps50">—</td><td class="num-live" data-m="bps90">—</td></tr>
+      </tbody></table>
+      <p>Trips per minute: <span class="num-live" data-m="perMin">—</span>. Rebates that hit the cap: <span class="num-live" data-m="capped">—</span> of the last 600, at the pool the network uses (<span class="num-live" id="mPool">—</span>).</p>
+      <h2 id="limits">10. What is live, and what is not</h2>
+      <p>Live today: every Hyperliquid perp mark, the closed trades of any Hyperliquid address, the rebate each would have earned, and the pool balance on Solana.</p>
+      <p>Emulated today, and marked as such on every page: the five watchers run in the visitor's browser with real inter-region delays between them; the positions they watch are drawn from the live markets; the rebates they pay are computed by the rule above but not sent. The close order needs an agent key that the trader approves on Hyperliquid. Agent keys can trade but cannot withdraw. In the first live version the lead holds it; a 3-of-5 threshold key held by the watchers is the next step.</p>
+      <p>INFIMUM is independent. It is not affiliated with Hyperliquid, pump.fun or Rebatiq.</p>
+      <h2 id="references">References</h2>
+      <ol>
+        <li>Hyperliquid, <a class="link" href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint" rel="noopener">Info endpoint</a>: <code>metaAndAssetCtxs</code>, <code>allMids</code>, <code>userFills</code>, <code>recentTrades</code>, <code>perpDexs</code>.</li>
+        <li>ChainCatcher, <a class="link" href="https://www.chaincatcher.com/en/article/2308945" rel="noopener">Pump.fun adds an order book to its perpetual contracts</a>, 30 Nov 2026.</li>
+        <li>Crypto Economy, <a class="link" href="https://crypto-economy.com/pump-fun-expands-into-perpetuals-for-crypto-stocks-and-commodities-through-hyperliquid/" rel="noopener">Pump.fun expands into perpetuals through Hyperliquid</a>: more than 300 markets.</li>
+        <li>Rebatiq, <a class="link" href="https://rebatiq.trade" rel="noopener">loss-rebated options on Hyperliquid</a>: an earlier design with full rebates and no stated cap.</li>
+      </ol>
+
+    </article>
+    <nav class="toc" aria-label="On this page"><p>On this page</p><a href="#abstract">Abstract</a><a href="#model">1. Model</a><a href="#floor">2. The floor</a><a href="#watching">3. Watching</a><a href="#overshoot">4. Overshoot</a><a href="#pool">5. The pool</a><a href="#rebate">6. The rebate rule</a><a href="#solvency">7. Solvency</a><a href="#payoff">8. The payoff</a><a href="#measured">9. Measured</a><a href="#limits">10. What is live, and what is not</a><a href="#references">References</a></nav>
+  </div>
+</main>
+
+<!--include:foot-->
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot(); PAGE.common();
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+PAGE.docSpy();
+
+function measured() {
+  const st = NET.stats();
+  $$('[data-m]').forEach((el) => { const k = el.dataset.m, v = st[k]; el.textContent = k === 'bps50' || k === 'bps90' ? NN.num(v, 2) + ' bps' : k === 'perMin' ? NN.num(v, 1) : k === 'capped' ? NN.int(v) : PAGE.ms(v) + ' ms'; });
+  $('#mPool').textContent = POOL.st.usd > 0 ? PAGE.usd(POOL.st.usd) + ', live' : '$25 000, assumed until launch';
+}
+HL.on(() => measured()); setTimeout(measured, 1500); setInterval(() => !document.hidden && measured(), 10000);
+
+</script>
+</body>
+</html>
