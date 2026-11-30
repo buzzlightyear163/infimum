@@ -106,7 +106,7 @@ function group(fills) {
     if (!t) { t = { coin: f.coin, label: HL.label(f.coin), oid: f.oid, dir, time: f.time, pnl: 0, size: 0 }; by.set(k, t); }
     t.pnl += +f.closedPnl || 0; t.size += Math.abs(+f.sz * +f.px); t.time = Math.max(t.time, f.time);
   }
-  return [...by.values()].filter((t) => t.size > 0).sort((a, b) => b.time - a.time);
+  return [...by.values()].filter((t) => t.size >= 1 && Math.abs(t.pnl) >= .01).sort((a, b) => b.time - a.time);
 }
 /* the rule, per trade: the floor stops the loss at L, the pool pays min(rho * min(loss, L), kappa * B) */
 function price(t) {
