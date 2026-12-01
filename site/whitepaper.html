@@ -1241,9 +1241,9 @@ void main(){
 
 /* ---------------- CONFIG: change per launch ---------------- */
 window.CONFIG = {
-  ca: '',                         // $INFIMUM mint on pump.fun. Empty hides the CA chip.
+  ca: '59vXRMXtMXbRzcx3HnUmKFJXsbx3JK95dqLSq3rXpump', // $INFIMUM mint on pump.fun. Empty hides the CA chip.
   ticker: '$INFIMUM',
-  x: 'https://x.com/',
+  x: 'https://x.com/InfimumFloor',
   poolWallet: '',                 // creator-fee wallet that is the rebate pool. Empty = pool reads 0 until launch.
   rpc: 'https://solana-rpc.publicnode.com',
   hl: 'https://api.hyperliquid.xyz/info',
@@ -1554,6 +1554,7 @@ window.PAGE = {
     tick(); setInterval(tick, 250);
     document.querySelectorAll('[data-ca]').forEach((el) => { if (!CONFIG.ca) return; el.hidden = false; const m = el.querySelector('.mint'); if (m) m.textContent = NN.short(CONFIG.ca, 6, 6); const c = el.querySelector('.copy'); if (c) c.dataset.copy = CONFIG.ca; });
     document.querySelectorAll('[data-x]').forEach((a) => (a.href = CONFIG.x));
+    document.querySelectorAll('[data-pump]').forEach((a) => { if (CONFIG.ca) a.href = 'https://pump.fun/coin/' + CONFIG.ca; });
     HL.start(); POOL.read(); setInterval(() => !document.hidden && POOL.read(), 30000);
   },
 };
