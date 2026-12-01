@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-theme="quartz">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="site/nattnat.css">
+<style>
+  body{margin:0;padding:40px;background:#222;display:flex;flex-direction:column;gap:40px;align-items:flex-start}
+  .art{position:relative;overflow:hidden;isolation:isolate;width:1600px;height:900px;background:var(--bg);color:var(--ink);font-family:var(--f-sans)}
+  .art>.fx{position:absolute;inset:0;z-index:-1}
+  .art>.fx canvas{width:100%;height:100%}
+  .lock{position:absolute;display:flex;align-items:center;gap:14px;font-weight:750;letter-spacing:.02em;font-size:34px}
+  .pill{position:absolute;display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line-2);font-family:var(--f-mono);font-weight:600;font-size:20px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .pill i{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+  .mono{font-family:var(--f-mono)}
+  .lbl{position:absolute;font-family:var(--f-mono);font-size:24px;color:var(--muted);white-space:nowrap}
+  .lbl b{display:block;color:var(--ink);font-weight:500;font-size:30px}
+  .shadow{text-shadow:0 2px 30px #000a}
+
+  /* 1: the floor */
+  #p1 .lock{top:52px;left:64px}
+  #p1 .pill{top:56px;right:64px}
+  #p1 h1{position:absolute;left:64px;top:190px;font-size:128px;line-height:.95;letter-spacing:-.045em;font-weight:650;margin:0}
+  #p1 p{position:absolute;left:68px;top:462px;margin:0;font-size:38px;font-weight:600;letter-spacing:-.02em;color:color-mix(in srgb,var(--ink) 82%,transparent);max-width:1020px;line-height:1.25}
+  #p1 .note{position:absolute;left:68px;bottom:56px;font-family:var(--f-mono);font-size:22px;color:var(--muted)}
+
+  /* 2: check a wallet */
+  #p2 .lock{top:52px;left:64px}
+  #p2 .pill{top:56px;right:64px}
+  #p2 h1{position:absolute;left:64px;top:170px;width:640px;font-size:84px;line-height:1;letter-spacing:-.045em;font-weight:650;margin:0}
+  #p2 p{position:absolute;left:68px;top:478px;width:600px;margin:0;font-size:30px;line-height:1.35;font-weight:550;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+  #p2 .note{position:absolute;left:68px;bottom:56px;font-family:var(--f-mono);font-size:22px;color:var(--muted)}
+  #p2 .ui{position:absolute;right:64px;top:150px;width:760px;border-radius:28px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line-2);padding:34px;box-sizing:border-box}
+  #p2 .ui .addr{display:flex;align-items:center;gap:14px;height:76px;padding:0 24px;border-radius:18px;background:var(--bg-2);border:1px solid var(--line-2);font-family:var(--f-mono);font-size:24px;color:var(--faint)}
+  #p2 .ui .row{display:flex;gap:12px;margin-top:18px}
+  #p2 .ui .seg{display:inline-flex;align-items:center;gap:4px;padding:6px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line);font-size:20px;font-weight:600;color:var(--muted)}
+  #p2 .ui .seg span{padding:8px 14px;border-radius:10px}
+  #p2 .ui .seg .on{background:var(--surface-3);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-2)}
+  #p2 .ui .btn{display:inline-flex;align-items:center;height:54px;padding:0 26px;border-radius:14px;font-weight:650;font-size:22px;color:var(--accent-ink);background:linear-gradient(180deg,var(--accent-hi),var(--accent))}
+  #p2 .ui .plot{position:relative;margin-top:24px;height:380px;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line)}
+  #p2 .ui .plot canvas{width:100%;height:100%}
+  #p2 .ui .plot .lbl{font-size:18px}
+  #p2 .legend{display:flex;gap:28px;margin-top:18px;font-family:var(--f-mono);font-size:19px;color:var(--muted)}
+  #p2 .legend span{display:inline-flex;align-items:center;gap:10px}
+  #p2 .legend i{width:22px;height:4px;border-radius:2px;background:var(--accent-hi)}
+
+  /* 3: the name, on paper */
+  #p3{background:var(--paper);color:var(--paper-ink)}
+  #p3 .lock{top:52px;left:64px;color:var(--paper-ink)}
+  #p3 .eqp{position:absolute;left:64px;top:170px;font-family:var(--f-mono);font-size:104px;letter-spacing:-.05em;font-weight:500;margin:0}
+  #p3 .def{position:absolute;left:68px;top:330px;width:700px;margin:0;font-size:36px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+  #p3 .def span{display:block;margin-top:16px;font-size:26px;font-weight:500;color:var(--paper-muted);letter-spacing:-.01em}
+  #p3 .lbl{color:var(--paper-muted)}
+  #p3 .lbl b{color:var(--paper-ink)}
+  #p3 .note{position:absolute;left:68px;bottom:56px;font-family:var(--f-mono);font-size:22px;color:var(--paper-muted)}
+</style>
+</head>
+<body>
+<div class="art" id="p1"><div class="fx" id="fx1"></div>
+  <div class="lock"><span class="mk"></span>INFIMUM</div><span class="pill"><i></i>Live</span>
+  <h1 class="shadow">Your loss<br>has a floor.</h1>
+  <p class="shadow">A hard max loss on every perp on Hyperliquid, and a creator-fee pool built to pay half of it back.</p>
+  <span class="lbl" id="l1a"><b>inf(PnL) = −L</b>the floor</span><span class="lbl" id="l1b" style="text-align:right"><b>sup(PnL) = ∞</b>open</span>
+  <span class="note">Perps on Hyperliquid · $INFIMUM</span>
+</div>
+
+<div class="art" id="p2"><div class="fx" id="fx2"></div>
+  <div class="lock"><span class="mk"></span>INFIMUM</div><span class="pill"><i></i>Live</span>
+  <h1>Your trades, with a floor under them.</h1>
+  <p>Paste any Hyperliquid address. Every closed trade, where the floor would have stopped it, and what the pool would have paid back.</p>
+  <span class="note">Check a wallet · read live from Hyperliquid</span>
+  <div class="ui">
+    <div class="addr"><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="5.25"/><path d="m12 12 3.5 3.5"/></svg>0x… Hyperliquid address</div>
+    <div class="row"><span class="seg"><span>Floor</span><span>2 %</span><span class="on">5 %</span><span>10 %</span><span>20 %</span></span><span class="btn">Check</span></div>
+    <div class="plot" id="plot"><span class="lbl" id="l2a" style="left:16px">0</span><span class="lbl" id="l2b" style="right:16px">floor −5 %</span></div>
+    <div class="legend"><span><i style="opacity:.35"></i>what each trade did</span><span><i></i>the same trade under INFIMUM</span></div>
+  </div>
+</div>
+
+<div class="art" id="p3"><div class="fx" id="fx3"></div>
+  <div class="lock"><span class="mk"></span>INFIMUM</div>
+  <p class="eqp">inf(PnL) = −L</p>
+  <p class="def">Infimum: the greatest lower bound. The lowest a value can go, and no lower.<span>A perp pays in a straight line both ways. Under INFIMUM the slope runs 0, then ½, then 1.</span></p>
+  <span class="lbl" id="s0"><b>0</b>below the floor</span><span class="lbl" id="s1"><b>½</b>half the loss</span><span class="lbl" id="s2"><b>1</b>all of the upside</span>
+  <span class="note">Bounded loss. Open upside. · $INFIMUM</span>
+</div>
+
+<script src="site/nattnat.js"></script>
+<script src="site/project.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const MARK = '<svg width="1em" height="1em" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h9.5c5.6 0 9.6-6.2 12.5-16.5"/><circle cx="12.5" cy="20" r="2.2" fill="currentColor" stroke="none"/></svg>';
+document.querySelectorAll('.mk').forEach((e) => (e.innerHTML = MARK));
+const at = (el, x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; };
+const field = (box, fw, ramp) => { const c = document.createElement('canvas'); box.appendChild(c); return NN.field(c, fw, Math.round(fw * box.clientHeight / box.clientWidth), ramp); };
+
+/* 1: one convex payoff as light: flat floor, then the open side */
+function p1() {
+  const box = $('#fx1'), W = 1600, H = 900, f = field(box, 900, NN.theme().heat), g = f.g, s = f.w / W;
+  const fy = H * .8, kx = W * .5;
+  const path = () => { g.beginPath(); g.moveTo(-20 * s, fy * s); g.lineTo(kx * s, fy * s); g.bezierCurveTo((kx + W * .2) * s, fy * s, W * .82 * s, H * .52 * s, W * .97 * s, H * .04 * s); };
+  f.begin();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  [[70, .05], [28, .14], [9, .5], [3.2, 1]].forEach(([w, a]) => { g.globalAlpha = a; g.lineWidth = w * s; path(); g.stroke(); });
+  for (let i = 0; i < 26; i++) { const x = W * (.03 + .017 * i); g.globalAlpha = .55; g.beginPath(); g.arc(x * s, fy * s, 2.6 * s, 0, 7); g.fill(); }
+  g.globalAlpha = .1; g.fillRect(0, (fy + 46) * s, f.w, 2 * s);
+  f.present(1.8, 1.2, .02, 4, .9);
+  at($('#l1a'), 70, fy - 96);
+  $('#l1b').style.right = '300px'; $('#l1b').style.top = '150px';
+}
+
+/* 2: the check, drawn from real 24 h moves of every Hyperliquid perp (snapshot): faint raw, bright under a 5 % floor */
+function p2() {
+  const box = $('#fx2'), f = field(box, 800, NN.theme().heat); f.begin(); f.g.globalAlpha = .05; f.g.beginPath(); f.g.arc(f.w * .72, f.h * .5, f.h * .45, 0, 7); f.g.fill(); f.present(30, 1, .02, 2, 1);
+  const plot = $('#plot'), W = plot.clientWidth, H = plot.clientHeight, pf = field(plot, 640, NN.theme().heat), g = pf.g, s = pf.w / W;
+  const raw = SNAP.d.split(';').map((r) => +r.split(',')[2] * 1.6).filter((v, i) => i % 2 === 0).sort((a, b) => a - b), n = raw.length, L = 5, rho = .5;
+  const top = 22, bot = -26, y = (v) => (H * .08 + H * .84 * (top - Math.max(bot, Math.min(top, v))) / (top - bot)) * s;
+  const inf = (v) => (v >= 0 ? v : -Math.min(-v, L) * (1 - rho));
+  pf.begin();
+  g.globalAlpha = .16; g.fillRect(0, y(0) - .4, pf.w, .8); g.globalAlpha = .3; g.fillRect(0, y(-L) - .5, pf.w, 1);
+  raw.forEach((v, i) => {
+    const X = (14 + i / (n - 1) * (W - 28)) * s, sw = Math.max(.9, (W - 28) / n * .55 * s);
+    g.globalAlpha = .16; g.fillRect(X - sw / 2, Math.min(y(0), y(v)), sw, Math.abs(y(v) - y(0)));
+    g.globalAlpha = .92; g.beginPath(); g.arc(X, y(inf(v)), 1.4, 0, 7); g.fill();
+  });
+  pf.present(1.2, 1.2, .02, 5, .9);
+  $('#l2a').style.top = (y(0) / s - 26) + 'px'; $('#l2b').style.top = (y(-L) / s + 6) + 'px';
+}
+
+/* 3: the payoff with its three slopes, as light on paper */
+function p3() {
+  const box = $('#fx3'), W = 1600, H = 900, f = field(box, 900, NN.theme().paper), g = f.g, s = f.w / W;
+  const x0 = W * .52, x1 = W * .66, x2 = W * .76, yF = H * .82, yZ = H * .66, yT = H * .1;
+  const path = () => { g.beginPath(); g.moveTo(x0 * s, yF * s); g.lineTo(x1 * s, yF * s); g.lineTo(x2 * s, yZ * s); g.lineTo(W * .96 * s, yT * s); };
+  f.begin(); g.lineCap = 'round'; g.lineJoin = 'round';
+  [[60, .05], [24, .14], [8, .5], [3, 1]].forEach(([w, a]) => { g.globalAlpha = a; g.lineWidth = w * s; path(); g.stroke(); });
+  [[x1, yF], [x2, yZ]].forEach(([x, y]) => { g.globalAlpha = 1; g.beginPath(); g.arc(x * s, y * s, 6 * s, 0, 7); g.fill(); });
+  g.globalAlpha = .12; g.lineWidth = 1.5 * s; g.beginPath(); g.moveTo(x0 * s, yZ * s); g.lineTo(W * .98 * s, yZ * s); g.stroke();
+  f.present(1.6, 1.15, .015, 3, .9);
+  at($('#s0'), x0 + 6, yF + 18); at($('#s1'), x1 - 160, yZ + 6); at($('#s2'), W * .62, H * .3);
+}
+document.fonts.ready.then(() => { p1(); p2(); p3(); requestAnimationFrame(() => document.body.dataset.ready = ''); });
+</script>
+</body>
+</html>
